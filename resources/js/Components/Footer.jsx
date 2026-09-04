@@ -2,70 +2,184 @@ import React from 'react';
 
 export default function Footer() {
     return (
-        <footer id="contact" className="border-t border-white/10 bg-alsa-black text-gray-400 py-16 relative z-20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <footer
+            id="contact"
+            className="relative z-20 border-t border-white/10 bg-alsa-black text-gray-400 py-16"
+        >
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-12">
+
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-12 pb-12 border-b border-white/5">
-                    {/* Brand & Activity */}
-                    <div className="space-y-4">
-                        <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-alsa-copper to-amber-600 flex items-center justify-center text-white font-bold text-sm shadow-md shadow-alsa-copper/20">
-                                A
-                            </div>
-                            <span className="text-xl font-bold tracking-wider text-white">
-                                SARL ALSA AUTO
-                            </span>
+
+                    {/* Brand */}
+                    <div className="space-y-5">
+                        <div>
+                            <h2 className="text-xs font-black tracking-widest text-alsa-blue uppercase mb-3">
+                                SARL
+                            </h2>
+
+                            <h3 className="text-2xl sm:text-3xl font-black italic tracking-tight text-white uppercase">
+                                ALSA AUTO
+                            </h3>
                         </div>
-                        <p className="text-sm text-gray-400 leading-relaxed">
-                            Importation, commercialisation et distribution de pièces de rechange automobiles.
+
+                        <p className="text-sm text-gray-400 leading-relaxed max-w-sm">
+                            Importation, commercialisation et distribution
+                            de pièces de rechange automobiles.
                         </p>
-                        <div className="pt-2 flex items-center gap-2 text-xs font-semibold tracking-wider text-gray-300 uppercase">
-                            <span className="text-alsa-copper">Qualité</span>
-                            <span>•</span>
-                            <span className="text-gray-100">Fiabilité</span>
-                            <span>•</span>
-                            <span className="text-alsa-copper">Disponibilité</span>
+
+                        <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-widest">
+                            <span className="text-alsa-red">Qualité</span>
+                            <span className="text-gray-600">•</span>
+                            <span className="text-white">Fiabilité</span>
+                            <span className="text-gray-600">•</span>
+                            <span className="text-alsa-red">Disponibilité</span>
                         </div>
                     </div>
 
-                    {/* Featured Product Line */}
-                    <div className="space-y-3">
+                    {/* Navigation */}
+                    <div className="space-y-5">
                         <h4 className="text-xs font-bold uppercase tracking-widest text-white">
-                            Gamme en Vedette
+                            Navigation
                         </h4>
-                        <ul className="space-y-2 text-sm">
-                            <li className="text-gray-300 font-medium flex items-center gap-2">
-                                <span className="w-1.5 h-1.5 rounded-full bg-alsa-copper"></span>
-                                Système de Freinage OMTECHT
+
+                        <ul className="space-y-3 text-sm">
+                            <li>
+                                <a
+                                    href="#hero"
+                                    className="transition-colors hover:text-white"
+                                >
+                                    Accueil
+                                </a>
                             </li>
-                            <li className="text-gray-400 text-xs">
-                                Disques, plaquettes et composants de freinage automobile.
+
+                            <li>
+                                <a
+                                    href="#activite"
+                                    className="transition-colors hover:text-white"
+                                >
+                                    À propos
+                                </a>
+                            </li>
+
+                            <li>
+                                <a
+                                    href="#produits"
+                                    className="transition-colors hover:text-white"
+                                >
+                                    Nos produits
+                                </a>
+                            </li>
+
+                            <li>
+                                <a
+                                    href="#contact"
+                                    className="transition-colors hover:text-white"
+                                >
+                                    Contact
+                                </a>
                             </li>
                         </ul>
                     </div>
 
-                    {/* Activity & Presence */}
-                    <div className="space-y-3">
+                    {/* Contact */}
+                    <div className="space-y-5">
                         <h4 className="text-xs font-bold uppercase tracking-widest text-white">
-                            Réseau de Distribution
+                            Contactez-nous
                         </h4>
-                        <p className="text-sm text-gray-400 leading-relaxed">
-                            Approvisionnement régulier et distribution dédiée aux professionnels de l'automobile et de la pièce détachée.
-                        </p>
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-white/5 border border-white/10 text-xs text-gray-300">
-                            <span className="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            Distribution Active
+
+                        <div className="space-y-5 text-sm">
+
+                            {/* Address */}
+                            <div>
+                                <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                                    Adresse
+                                </p>
+
+                                <p className="text-gray-300 leading-relaxed">
+                                    Cité Laaroussi Hamoud N°64, Khraicia, Alger
+                                    <br />
+                                    Route Ouled Ibrahim, Hammadi,
+                                    <br />
+                                    Boumerdès, Algérie
+                                </p>
+                            </div>
+
+                            {/* Phone */}
+                            <div>
+                                <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                                    WhatsApp / Téléphone
+                                </p>
+
+                                <div className="space-y-1">
+                                    <a
+                                        href="tel:0551493219"
+                                        className="block text-gray-300 transition-colors hover:text-white"
+                                    >
+                                        0551 49 32 19
+                                    </a>
+
+                                    <a
+                                        href="tel:0560489583"
+                                        className="block text-gray-300 transition-colors hover:text-white"
+                                    >
+                                        0560 48 95 83
+                                    </a>
+
+                                    <a
+                                        href="tel:0560494655"
+                                        className="block text-gray-300 transition-colors hover:text-white"
+                                    >
+                                        0560 49 46 55
+                                    </a>
+                                </div>
+                            </div>
+
+                            {/* Emails */}
+                            <div>
+                                <p className="mb-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+                                    E-mail
+                                </p>
+
+                                <div className="space-y-1">
+                                    <a
+                                        href="mailto:Alsa-auto@hotmail.com"
+                                        className="block text-gray-300 transition-colors hover:text-white break-all"
+                                    >
+                                        Alsa-auto@hotmail.com
+                                    </a>
+
+                                    <a
+                                        href="mailto:assistantealsaauto@gmail.com"
+                                        className="block text-gray-300 transition-colors hover:text-white break-all"
+                                    >
+                                        assistantealsaauto@gmail.com
+                                    </a>
+
+                                    <a
+                                        href="mailto:alsa.automobiles@gmail.com"
+                                        className="block text-gray-300 transition-colors hover:text-white break-all"
+                                    >
+                                        alsa.automobiles@gmail.com
+                                    </a>
+                                </div>
+                            </div>
+
                         </div>
                     </div>
                 </div>
 
                 {/* Bottom Bar */}
                 <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
-                    <div>
-                        © {new Date().getFullYear()} SARL ALSA AUTO. Tous droits réservés.
-                    </div>
-                    <div className="text-gray-500 text-xs">
-                        Pièces de rechange automobiles • OMTECHT
-                    </div>
+
+                    <p>
+                        © {new Date().getFullYear()} SARL ALSA AUTO.
+                        Tous droits réservés.
+                    </p>
+
+                    <p className="text-gray-600">
+                        Pièces de rechange automobiles
+                    </p>
+
                 </div>
             </div>
         </footer>

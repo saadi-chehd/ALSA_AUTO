@@ -24,21 +24,27 @@ export default function Welcome() {
 
     useEffect(() => {
         const ctx = gsap.context(() => {
-            /* ==========================================================
-             * 1. IMMEDIATE PAGE-LOAD ENTRANCE ANIMATION
-             *    The wheel starts moving immediately when the website opens.
-             * ========================================================== */
-            const entranceTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-            // Initial positions before entrance
+            /* ==========================================================
+             * HERO — NO PAGE LOAD ANIMATION
+             * ========================================================== */
+
+            /*
+             * The wheel starts exactly where it normally belongs.
+             * No opacity, scale, rotation or position animation.
+             */
             gsap.set(wheelContainerRef.current, {
-                xPercent: 25,
-                yPercent: 10,
-                scale: 0.82,
-                rotation: -65,
-                opacity: 0,
+                xPercent: 0,
+                yPercent: 0,
+                scale: 1,
+                rotation: 0,
+                opacity: 1,
             });
 
+            /*
+             * Keep the hero text static as well.
+             * These elements are immediately visible when the page loads.
+             */
             gsap.set(
                 [
                     eyebrowRef.current,
@@ -48,191 +54,129 @@ export default function Welcome() {
                     descRef.current,
                     badgesRef.current,
                     ctaRef.current,
-                ],
-                {
-                    opacity: 0,
-                    y: 28,
-                }
-            );
-
-            gsap.set([counterRef.current, scrollerHintRef.current], {
-                opacity: 0,
-            });
-
-            // Wheel entrance: spins and rolls dynamically into the hero position
-            entranceTl.to(wheelContainerRef.current, {
-                xPercent: 0,
-                yPercent: 0,
-                scale: 1,
-                rotation: 0,
-                opacity: 1,
-                duration: 1.6,
-                ease: 'power3.out',
-            });
-
-            // Text elements stagger into place
-            entranceTl.to(
-                [
-                    eyebrowRef.current,
-                    titleRef.current,
-                    subtitleRef.current,
-                    dividerRef.current,
-                    descRef.current,
-                    badgesRef.current,
-                    ctaRef.current,
+                    counterRef.current,
+                    scrollerHintRef.current,
                 ],
                 {
                     opacity: 1,
                     y: 0,
-                    duration: 1.1,
-                    stagger: 0.08,
-                    ease: 'power2.out',
-                },
-                0.3
+                }
             );
 
-            // Counter and scroll hint appear
-            entranceTl.to(
-                [counterRef.current, scrollerHintRef.current],
-                {
-                    opacity: 1,
-                    duration: 1.2,
-                },
-                0.8
-            );
 
             /* ==========================================================
-             * 2. SEAMLESS TRANSITION TO SCROLL-DRIVEN GSAP ANIMATION
-             *    Controlled progressively by the user's scrolling.
+             * HERO — SMOOTH SCROLL ROTATION
              * ========================================================== */
+
             const scrollTl = gsap.timeline({
                 scrollTrigger: {
                     trigger: heroPinRef.current,
+
+                    // Start controlling the wheel only when scrolling begins
                     start: 'top top',
-                    end: '+=160%',
+
+                    // Shorter and more natural scroll distance
+                    end: '+=110%',
+
+                    // Keep the hero pinned while the animation happens
                     pin: true,
-                    scrub: 1.2,
+
+                    /*
+                     * Higher scrub = smoother transition.
+                     * The wheel catches up gently instead of jumping.
+                     */
+                    scrub: 2,
+
                     anticipatePin: 1,
                 },
             });
 
-            // As user scrolls:
-            // 1. Wheel rotates progressively with scroll distance
+
+            /*
+             * MAIN WHEEL ROTATION
+             *
+             * IMPORTANT:
+             * - No scale
+             * - No x movement
+             * - No y movement
+             *
+             * The wheel simply rotates smoothly according to scroll.
+             */
             scrollTl.to(
                 wheelContainerRef.current,
                 {
-                    rotation: 200,
-                    scale: 1.06,
-                    xPercent: -8,
+                    rotation: 140,
                     ease: 'none',
-                    duration: 3,
+                    duration: 1,
                 },
                 0
             );
 
-            // 2. Red OMTECHT caliper flare intensifies
-            scrollTl.to(
-                '#omtecht-caliper-flare',
-                {
-                    opacity: 1,
-                    scale: 1.35,
-                    duration: 2,
-                    ease: 'power1.inOut',
-                },
-                0.5
-            );
 
-            // 3. Left text gently shifts to give prominent focus to the OMTECHT brake system
+            /*
+             * Very subtle movement of the text while scrolling.
+             * This is intentionally minimal.
+             */
             scrollTl.to(
                 leftContentRef.current,
                 {
-                    xPercent: -4,
-                    opacity: 0.85,
-                    duration: 2.5,
+                    yPercent: -5,
                     ease: 'none',
+                    duration: 1,
                 },
                 0
             );
 
-            // 4. Subtle rotation on the inner rotor for realistic depth
-            scrollTl.to(
-                '#wheel-rotor-group',
-                {
-                    rotation: 140,
-                    transformOrigin: '50% 50%',
-                    duration: 3,
-                    ease: 'none',
-                },
-                0
-            );
 
-            // 5. Update slide counter visually
+            /*
+             * Tiny movement of the counter.
+             */
             scrollTl.to(
                 counterRef.current,
                 {
-                    y: -10,
-                    duration: 1.5,
+                    y: -6,
+                    ease: 'none',
+                    duration: 1,
                 },
-                0.5
+                0
             );
+
 
             /* ==========================================================
-             * 3. RESTRAINED SCROLL-REVEAL FOR À PROPOS SECTION
+             * À PROPOS — SIMPLE REVEAL
              * ========================================================== */
+
             gsap.fromTo(
                 '#about-left-col',
-                { opacity: 0, y: 35 },
                 {
-                    opacity: 1,
-                    y: 0,
-                    duration: 1,
-                    ease: 'power2.out',
-                    scrollTrigger: {
-                        trigger: '#activite',
-                        start: 'top 80%',
-                    },
-                }
-            );
-
-            gsap.fromTo(
-                '#about-right-card',
-                { opacity: 0, y: 45 },
-                {
-                    opacity: 1,
-                    y: 0,
-                    duration: 1.1,
-                    delay: 0.15,
-                    ease: 'power2.out',
-                    scrollTrigger: {
-                        trigger: '#activite',
-                        start: 'top 80%',
-                    },
-                }
-            );
-
-            // Subtle parallax scroll movement on the editorial product visual
-            gsap.to('#about-visual-parallax', {
-                yPercent: -7,
-                ease: 'none',
-                scrollTrigger: {
-                    trigger: '#activite',
-                    start: 'top bottom',
-                    end: 'bottom top',
-                    scrub: 1.2,
+                    opacity: 0,
+                    y: 30,
                 },
-            });
+                {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    ease: 'power2.out',
+
+                    scrollTrigger: {
+                        trigger: '#activite',
+                        start: 'top 80%',
+                        once: true,
+                    },
+                }
+            );
+
         }, heroPinRef);
 
         return () => ctx.revert();
     }, []);
-
     return (
         <div className="bg-alsa-black text-gray-100 min-h-screen selection:bg-alsa-red selection:text-white font-sans antialiased overflow-x-hidden">
             <Head>
-                <title>SARL ALSA AUTO • Pièces de Rechange Automobiles & Freinage OMTECHT</title>
+                <title>SARL ALSA AUTO • Pièces de Rechange Automobiles</title>
                 <meta
                     name="description"
-                    content="SARL ALSA AUTO - Importation, commercialisation et distribution de pièces de rechange automobiles. Qualité • Fiabilité • Disponibilité. Focus sur la gamme de freinage OMTECHT."
+                    content="SARL ALSA AUTO - Importation, commercialisation et distribution de pièces de rechange automobiles. Qualité • Fiabilité • Disponibilité."
                 />
             </Head>
 
@@ -257,17 +201,19 @@ export default function Welcome() {
                             {/* Eyebrow Tag in Crimson Red */}
                             <div
                                 ref={eyebrowRef}
-                                className="text-xs sm:text-sm font-black tracking-widest text-alsa-red uppercase"
+                                className="text-xs sm:text-sm font-black tracking-widest text-alsa-blue uppercase"
                             >
-                                PIÈCES DE RECHANGE AUTOMOBILES
+                                IMPORTATION • COMMERCIALISATION • DISTRIBUTION
                             </div>
 
                             {/* Main Title: Slanted OMTECHT */}
                             <h1
                                 ref={titleRef}
-                                className="text-6xl sm:text-7xl lg:text-8xl font-black italic tracking-tighter text-white uppercase leading-none filter drop-shadow-2xl"
+                                className="text-4xl max-sm:text-[2.25rem] sm:text-6xl lg:text-7xl font-black italic tracking-tighter text-white uppercase leading-[1.05] sm:leading-none filter drop-shadow-2xl"
                             >
-                                OMTECHT
+                                PIÈCES DE<br />
+                                RECHANGE<br />
+                                AUTOMOBILES
                             </h1>
 
                             {/* Subtitle: Plaquettes & Disques de frein */}
@@ -275,7 +221,7 @@ export default function Welcome() {
                                 ref={subtitleRef}
                                 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-100"
                             >
-                                Plaquettes & Disques de frein
+                                Votre partenaire professionnel en pièces automobiles
                             </div>
 
                             {/* Red Divider Line */}
@@ -289,7 +235,7 @@ export default function Welcome() {
                                 ref={descRef}
                                 className="text-xs sm:text-sm text-gray-400 leading-relaxed max-w-md font-medium"
                             >
-                                SARL ALSA AUTO, votre partenaire de confiance pour des pièces de rechange automobiles fiables et performantes.
+                                SARL ALSA AUTO accompagne les professionnels de l'automobile avec une gamme de pièces de rechange destinée aux grossistes, distributeurs et magasins spécialisés.
                             </p>
 
                             {/* 3 Core Value Badges */}
@@ -304,7 +250,7 @@ export default function Welcome() {
                                     <span>Qualité</span>
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <svg className="w-4 h-4 text-alsa-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <svg className="w-4 h-4 text-alsa-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M5 13l4 4L19 7" />
                                     </svg>
                                     <span>Fiabilité</span>
@@ -320,8 +266,8 @@ export default function Welcome() {
                             {/* Call to Action Button */}
                             <div ref={ctaRef} className="pt-2">
                                 <a
-                                    href="#omtecht-section"
-                                    className="inline-flex items-center gap-3 px-6 py-3.5 bg-alsa-red hover:bg-alsa-red-dark text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-xl shadow-alsa-red/30 hover:shadow-alsa-red/50 hover:gap-4 transition-all duration-300"
+                                    href="#products"
+                                    className="inline-flex items-center gap-3 px-6 py-3.5 bg-alsa-red hover:bg-red-800 text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-xl shadow-alsa-red/30 hover:shadow-alsa-red/50 hover:gap-4 transition-all duration-300"
                                 >
                                     <span>DÉCOUVRIR NOS PRODUITS</span>
                                     <svg
@@ -337,7 +283,7 @@ export default function Welcome() {
                         </div>
 
                         {/* RIGHT COLUMN: MASSIVE 3D AUTOMOTIVE WHEEL WITH OMTECHT CALIPER */}
-                        <div className="lg:col-span-7 relative z-10 flex items-center justify-center w-full h-full min-h-[380px] sm:min-h-[500px]">
+                        <div className="max-lg:absolute max-lg:top-1/2 max-lg:-translate-y-1/2 max-lg:right-[-25%] max-lg:w-[120%] max-sm:right-[-40%] max-sm:w-[160%] lg:col-span-7 relative z-0 lg:z-10 flex items-center justify-center w-full h-full min-h-[380px] sm:min-h-[500px] opacity-15 sm:opacity-25 lg:opacity-100 pointer-events-none lg:pointer-events-auto">
                             <HeroWheel ref={wheelContainerRef} />
                         </div>
                     </div>
@@ -370,298 +316,619 @@ export default function Welcome() {
 
             {/* ==========================================================
              * SECTION: À PROPOS (SARL ALSA AUTO)
-             * Natural continuation of the hero, split composition
+             * Clean, editorial two-column split
              * ========================================================== */}
             <section
-                id="activite"
+                id="about"
                 className="relative z-20 py-28 sm:py-36 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-black overflow-hidden"
             >
-                {/* Subtle atmospheric ambient glow */}
-                <div className="absolute top-1/3 -left-32 w-96 h-96 bg-alsa-red/5 rounded-full blur-3xl pointer-events-none" />
+                {/* Ambient glow */}
+                <div className="absolute top-1/3 -left-32 w-96 h-96 bg-alsa-blue/5 rounded-full blur-3xl pointer-events-none" />
 
                 <div className="max-w-7xl mx-auto">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-                        {/* LEFT COLUMN: COMPANY PRESENTATION & OBJECTIVES */}
-                        <div id="about-left-col" className="lg:col-span-7 space-y-8">
-                            {/* Section Header */}
-                            <div className="space-y-3">
-                                <div className="text-xs font-black tracking-widest text-alsa-red uppercase">
-                                    À PROPOS
-                                </div>
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20">
+
+                        {/* COMPANY PRESENTATION */}
+                        <div id="about-left-col" className="lg:col-span-8 space-y-8">
+
+                            {/* Section heading */}
+                            <div className="space-y-4">
+                                <p className="text-xs font-black tracking-widest text-alsa-red uppercase">
+                                    À Propos
+                                </p>
+
                                 <h2 className="text-4xl sm:text-5xl lg:text-6xl font-black italic tracking-tight text-white uppercase leading-none">
                                     SARL ALSA AUTO
                                 </h2>
-                                <div className="w-16 h-1 bg-alsa-red rounded-full" />
+
+                                <div className="w-14 h-1 bg-alsa-blue rounded-full" />
                             </div>
 
-                            {/* Core Activity Lead */}
-                            <p className="text-base sm:text-lg text-gray-200 leading-relaxed font-medium">
-                                Spécialisée dans l'importation, la commercialisation et la distribution de pièces de rechange automobiles, SARL ALSA AUTO développe une offre dédiée aux professionnels exigeants du secteur automobile.
-                            </p>
+                            {/* Company description */}
+                            <div className="space-y-6 max-w-3xl">
+                                <p className="text-base sm:text-lg text-gray-200 leading-relaxed font-medium">
+                                    SARL ALSA AUTO est une société spécialisée dans
+                                    l’importation, la commercialisation et la distribution
+                                    de pièces de rechange automobiles.
+                                </p>
 
-                            {/* 2 Strategic Blocks: Public Cible & Objectif */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 pt-2">
-                                {/* Block 1: Professionnels de l'Automobile */}
-                                <div className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-white/15 transition-colors">
-                                    <div className="w-10 h-10 rounded-xl bg-alsa-steel flex items-center justify-center mb-4 text-alsa-red">
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2">
-                                        Clientèle Professionnelle
-                                    </h3>
-                                    <p className="text-xs text-gray-400 leading-relaxed">
-                                        Une gamme destinée principalement aux professionnels de l'automobile : grossistes, distributeurs et magasins de pièces de rechange.
-                                    </p>
-                                    <div className="mt-4 flex flex-wrap gap-2">
-                                        <span className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-white/5 text-gray-300 border border-white/10 font-semibold">
-                                            Grossistes
-                                        </span>
-                                        <span className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-white/5 text-gray-300 border border-white/10 font-semibold">
-                                            Distributeurs
-                                        </span>
-                                        <span className="text-[10px] uppercase tracking-wider px-2.5 py-1 rounded bg-white/5 text-gray-300 border border-white/10 font-semibold">
-                                            Magasins
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Block 2: Objectif & Partenariats */}
-                                <div className="glass-panel p-6 rounded-2xl border border-white/5 hover:border-white/15 transition-colors">
-                                    <div className="w-10 h-10 rounded-xl bg-alsa-steel flex items-center justify-center mb-4 text-alsa-red">
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                                        </svg>
-                                    </div>
-                                    <h3 className="text-sm font-bold text-white uppercase tracking-wider mb-2">
-                                        Objectif Stratégique
-                                    </h3>
-                                    <p className="text-xs text-gray-400 leading-relaxed">
-                                        Fournir des produits fiables et compétitifs tout en développant des relations commerciales durables avec l'ensemble des clients et partenaires.
-                                    </p>
-                                    <div className="mt-4 flex items-center gap-2 text-xs font-bold text-alsa-red">
-                                        <span>Partenariat Durable</span>
-                                        <span>•</span>
-                                        <span className="text-gray-300">Compétitivité</span>
-                                    </div>
-                                </div>
+                                <p className="text-sm sm:text-base text-gray-400 leading-relaxed">
+                                    Nous proposons des produits destinés aux professionnels
+                                    de l’automobile, notamment les grossistes, distributeurs
+                                    et magasins de pièces de rechange. Notre objectif est de
+                                    fournir des produits fiables et compétitifs tout en
+                                    développant des relations commerciales durables avec nos
+                                    clients et partenaires.
+                                </p>
                             </div>
 
-                            {/* 3 Core Commitments Pills */}
-                            <div className="pt-2 flex flex-wrap items-center gap-4 sm:gap-6 text-xs font-semibold uppercase tracking-wider text-gray-400">
-                                <span className="flex items-center gap-2 text-white">
-                                    <span className="w-2 h-2 rounded-full bg-alsa-red" />
-                                    Qualité
-                                </span>
-                                <span className="text-gray-700">•</span>
-                                <span className="flex items-center gap-2 text-white">
-                                    <span className="w-2 h-2 rounded-full bg-alsa-red" />
-                                    Fiabilité
-                                </span>
-                                <span className="text-gray-700">•</span>
-                                <span className="flex items-center gap-2 text-white">
-                                    <span className="w-2 h-2 rounded-full bg-alsa-red" />
-                                    Disponibilité
-                                </span>
+                            {/* Three values */}
+                            <div className="pt-8 border-t border-white/5 flex flex-wrap gap-10 sm:gap-16">
+                                {['Qualité', 'Fiabilité', 'Disponibilité'].map((v) => (
+                                    <div key={v} className="flex flex-col gap-2">
+                                        <div className="w-5 h-px bg-alsa-red" />
+
+                                        <span className="text-xs font-bold uppercase tracking-widest text-white">
+                                            {v}
+                                        </span>
+                                    </div>
+                                ))}
                             </div>
+
                         </div>
 
-                        {/* RIGHT COLUMN: STRONG VISUAL SHOWCASE ELEMENT */}
-                        <div id="about-right-card" className="lg:col-span-5 relative">
-                            <div className="glass-panel p-6 sm:p-8 rounded-3xl border border-white/10 relative overflow-hidden shadow-2xl shadow-black/80">
-                                {/* Corner accent glow */}
-                                <div className="absolute -top-12 -right-12 w-48 h-48 bg-alsa-red/15 rounded-full blur-2xl pointer-events-none" />
+                    </div>
+                </div>
+            </section>
 
-                                {/* Card Header */}
-                                <div className="flex items-center justify-between pb-6 border-b border-white/5">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-lg bg-alsa-red/20 border border-alsa-red/30 flex items-center justify-center text-alsa-red font-black text-xs">
-                                            AA
-                                        </div>
-                                        <div>
-                                            <div className="text-xs font-black tracking-wider text-white uppercase">
-                                                SARL ALSA AUTO
-                                            </div>
-                                            <div className="text-[10px] text-gray-400 tracking-widest uppercase">
-                                                Distribution Automobile B2B
-                                            </div>
-                                        </div>
+            {/* ==========================================================
+             * SECTION: NOS PRODUITS
+             * Featured + secondary grid, editorial / industrial aesthetic
+             * ========================================================== */}
+
+            <section
+                id="products"
+                className="relative z-20 py-28 sm:py-36 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-dark overflow-hidden"
+            >
+                {/* Subtle ambient light */}
+                <div className="absolute top-1/4 -right-64 w-[700px] h-[700px] bg-alsa-red/5 rounded-full blur-[140px] pointer-events-none" />
+
+                <div className="relative max-w-7xl mx-auto">
+
+                    {/* ======================================================
+         * HEADER
+         * ====================================================== */}
+                    <div className="max-w-3xl mb-16 sm:mb-20">
+
+                        <p className="text-xs font-black tracking-[0.25em] text-alsa-blue uppercase mb-4">
+                            Nos produits
+                        </p>
+
+                        <h2 className="text-3xl max-sm:text-[2rem] sm:text-5xl lg:text-6xl font-black italic tracking-tight text-white uppercase leading-[1.05] sm:leading-[0.95]">
+                            Une gamme pour les
+                            <br />
+                            <span className="text-gray-400">
+                                professionnels
+                            </span>
+                        </h2>
+
+                        <div className="w-14 h-1 bg-alsa-red rounded-full mt-6 mb-6" />
+
+                        <p className="text-sm sm:text-base text-gray-400 leading-relaxed max-w-xl">
+                            Découvrez notre gamme de pièces de rechange automobiles
+                            destinée aux professionnels du secteur.
+                        </p>
+                    </div>
+
+
+                    {/* ======================================================
+         * FEATURED BRANDS / PRODUCT FAMILIES
+         * ====================================================== */}
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-20">
+
+                        {/* ==================================================
+             * OMTECHT — FREINAGE
+             * ================================================== */}
+                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
+
+                            {/* Consistent image frame */}
+                            <div className="relative aspect-[4/3] overflow-hidden bg-white">
+
+                                <img
+                                    src="/images/products/omtecht/brake-pads.jpeg"
+                                    alt="Plaquettes de frein OMTECHT"
+                                    className="
+                            w-full
+                            h-full
+                            object-contain
+                            p-8
+                            transition-transform
+                            duration-700
+                            ease-out
+                            group-hover:scale-[1.04]
+                        "
+                                />
+
+                                {/* subtle dark edge */}
+                                <div className="absolute inset-0 ring-1 ring-inset ring-black/10 pointer-events-none" />
+                            </div>
+
+                            {/* Content */}
+                            <div className="p-6 sm:p-8 bg-alsa-dark">
+
+                                <div className="flex items-center justify-between gap-4 mb-4">
+
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-red mb-2">
+                                            OMTECHT
+                                        </p>
+
+                                        <h3 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight text-white">
+                                            Freinage
+                                        </h3>
                                     </div>
-                                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-medium text-emerald-400 uppercase tracking-widest">
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                                        Actif
+
+                                    <span className="text-xs font-mono text-gray-600">
+                                        01
                                     </span>
                                 </div>
 
-                                {/* Central Showcase Illustration / Product Representation */}
-                                <div className="py-8 my-2 relative flex flex-col items-center justify-center">
-                                    {/* High-Precision Automotive Disc & Brake Schematic Visual */}
-                                    <div className="w-full max-w-[280px] aspect-square relative flex items-center justify-center">
-                                        <svg
-                                            viewBox="0 0 300 300"
-                                            className="w-full h-full filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.8)]"
-                                            fill="none"
-                                            xmlns="http://www.w3.org/2000/svg"
-                                        >
-                                            <defs>
-                                                <radialGradient id="aboutDiscGrad" cx="50%" cy="50%" r="50%">
-                                                    <stop offset="40%" stopColor="#181B22" />
-                                                    <stop offset="60%" stopColor="#2E3544" />
-                                                    <stop offset="75%" stopColor="#64748B" />
-                                                    <stop offset="90%" stopColor="#334155" />
-                                                    <stop offset="100%" stopColor="#0F172A" />
-                                                </radialGradient>
-                                                <linearGradient id="aboutCaliperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                    <stop offset="0%" stopColor="#FF334B" />
-                                                    <stop offset="60%" stopColor="#E61E2B" />
-                                                    <stop offset="100%" stopColor="#7A0A12" />
-                                                </linearGradient>
-                                            </defs>
-
-                                            {/* Ventilated Rotor Disc */}
-                                            <circle cx="150" cy="150" r="130" fill="url(#aboutDiscGrad)" stroke="#475569" strokeWidth="2" />
-                                            <circle cx="150" cy="150" r="124" stroke="#334155" strokeWidth="1" strokeDasharray="6 4" opacity="0.6" />
-                                            <circle cx="150" cy="150" r="110" stroke="#64748B" strokeWidth="1.2" opacity="0.7" />
-                                            <circle cx="150" cy="150" r="95" stroke="#334155" strokeWidth="1" strokeDasharray="8 6" opacity="0.6" />
-                                            
-                                            {/* Rotor Vents */}
-                                            {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg) => (
-                                                <circle
-                                                    key={deg}
-                                                    cx={150 + 102 * Math.cos((deg * Math.PI) / 180)}
-                                                    cy={150 + 102 * Math.sin((deg * Math.PI) / 180)}
-                                                    r="2.5"
-                                                    fill="#0B0D12"
-                                                    stroke="#475569"
-                                                    strokeWidth="0.5"
-                                                />
-                                            ))}
-
-                                            {/* Center Hub */}
-                                            <circle cx="150" cy="150" r="62" fill="#11141B" stroke="#334155" strokeWidth="2.5" />
-                                            <circle cx="150" cy="150" r="32" fill="#0A0C10" stroke="#E61E2B" strokeWidth="1.5" opacity="0.8" />
-                                            
-                                            {/* Hub Bolts */}
-                                            {[0, 72, 144, 216, 288].map((deg) => (
-                                                <circle
-                                                    key={`bolt-${deg}`}
-                                                    cx={150 + 46 * Math.cos((deg * Math.PI) / 180)}
-                                                    cy={150 + 46 * Math.sin((deg * Math.PI) / 180)}
-                                                    r="5"
-                                                    fill="#475569"
-                                                    stroke="#94A3B8"
-                                                    strokeWidth="1"
-                                                />
-                                            ))}
-
-                                            {/* Racing Caliper on Side */}
-                                            <path
-                                                d="M 185 50 C 235 75, 265 115, 265 170 C 265 200, 250 220, 230 225 L 210 210 C 225 185, 230 155, 225 130 C 220 95, 200 70, 175 60 Z"
-                                                fill="url(#aboutCaliperGrad)"
-                                                stroke="#FF6B7A"
-                                                strokeWidth="2"
-                                            />
-                                            <text
-                                                x="245"
-                                                y="145"
-                                                fill="#FFFFFF"
-                                                fontSize="10"
-                                                fontWeight="900"
-                                                letterSpacing="2"
-                                                transform="rotate(90 245 145)"
-                                            >
-                                                OMTECHT
-                                            </text>
-                                        </svg>
-                                    </div>
-
-                                    {/* Asset Slot Notice (Clean & ready for real photography) */}
-                                    <div className="mt-4 px-3 py-1 rounded-full bg-black/60 border border-white/5 text-[9px] uppercase tracking-widest text-gray-400">
-                                        Structure Prête pour Visuel / Photo Produit
-                                    </div>
-                                </div>
-
-                                {/* Card Footer Indicators */}
-                                <div className="pt-5 border-t border-white/5 space-y-2 text-xs">
-                                    <div className="flex items-center justify-between text-gray-300">
-                                        <span className="font-semibold text-white">Activité Principale</span>
-                                        <span className="text-gray-400">Pièces de rechange auto</span>
-                                    </div>
-                                    <div className="flex items-center justify-between text-gray-300">
-                                        <span className="font-semibold text-white">Positionnement</span>
-                                        <span className="text-alsa-red font-medium">Qualité • Fiabilité</span>
-                                    </div>
+                                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-400">
+                                    <span>Plaquettes de frein</span>
+                                    <span className="text-gray-700">•</span>
+                                    <span>Disques de frein</span>
                                 </div>
                             </div>
+                        </div>
+
+
+                        {/* ==================================================
+             * SM MOTORENTEILE — MOTEUR
+             * ================================================== */}
+                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
+
+                            <div className="relative aspect-[4/3] overflow-hidden bg-[#111]">
+
+                                <img
+                                    src="/images/products/sm/engine1.jpeg"
+                                    alt="Pièces moteur SM MOTORENTEILE"
+                                    className="
+                            w-full
+                            h-full
+                            object-cover
+                            transition-transform
+                            duration-700
+                            ease-out
+                            group-hover:scale-[1.03]
+                        "
+                                />
+
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+                            </div>
+
+                            <div className="p-6 sm:p-8 bg-alsa-dark">
+
+                                <div className="flex items-center justify-between gap-4 mb-4">
+
+                                    <div>
+                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-red mb-2">
+                                            SM MOTORENTEILE
+                                        </p>
+
+                                        <h3 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight text-white">
+                                            Pièces moteur
+                                        </h3>
+                                    </div>
+
+                                    <span className="text-xs font-mono text-gray-600">
+                                        02
+                                    </span>
+                                </div>
+
+                                <p className="text-xs text-gray-400">
+                                    Pièces moteur
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    {/* ======================================================
+         * SECONDARY BRAND CARDS
+         * ====================================================== */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
+
+                        {/* ==================================================
+             * ATEK
+             * ================================================== */}
+                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
+
+                            <div className="relative aspect-[16/9] overflow-hidden bg-white">
+
+                                <img
+                                    src="/images/products/atek/suspension.jpeg"
+                                    alt="Pièces de suspension ATEK"
+                                    className="
+                            w-full
+                            h-full
+                            object-contain
+                            p-8
+                            transition-transform
+                            duration-700
+                            ease-out
+                            group-hover:scale-[1.04]
+                        "
+                                />
+                            </div>
+
+                            <div className="p-6 bg-alsa-dark">
+
+                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-blue mb-2">
+                                    ATEK
+                                </p>
+
+                                <h3 className="text-xl font-black italic uppercase tracking-tight text-white">
+                                    Pièces de suspension
+                                </h3>
+
+                            </div>
+                        </div>
+
+
+                        {/* ==================================================
+             * MGP
+             * ================================================== */}
+                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
+
+                            <div className="relative aspect-[16/9] overflow-hidden bg-white">
+
+                                <img
+                                    src="/images/products/mgp/mgp1.jpeg"
+                                    alt="Produits MGP"
+                                    className="
+                            w-full
+                            h-full
+                            object-contain
+                            p-8
+                            transition-transform
+                            duration-700
+                            ease-out
+                            group-hover:scale-[1.04]
+                        "
+                                />
+                            </div>
+
+                            <div className="p-6 bg-alsa-dark">
+
+                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-blue mb-2">
+                                    MGP / MGP INDIA
+                                </p>
+
+                                <h3 className="text-xl font-black italic uppercase tracking-tight text-white">
+                                    Gamme multi-catégories
+                                </h3>
+
+                            </div>
+                        </div>
+                    </div>
+
+
+                    {/* ======================================================
+         * PRODUCT CATEGORIES
+         * ====================================================== */}
+                    <div>
+
+                        <div className="flex items-center gap-4 mb-8">
+
+                            <div className="w-8 h-px bg-alsa-red" />
+
+                            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
+                                Catégories
+                            </span>
+
+                        </div>
+
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-white/10">
+
+                            {[
+                                {
+                                    category: 'Plaquettes de frein',
+                                    brand: 'OMTECHT',
+                                },
+                                {
+                                    category: 'Disques de frein',
+                                    brand: 'OMTECHT',
+                                },
+                                {
+                                    category: 'Pièces moteur',
+                                    brand: 'SM MOTORENTEILE',
+                                },
+                                {
+                                    category: 'Pièces de suspension',
+                                    brand: 'ATEK',
+                                },
+                                {
+                                    category: 'Filtres',
+                                    brand: 'MGP INDIA',
+                                },
+                                {
+                                    category: "Pièces d'embrayage",
+                                    brand: 'MGP INDIA',
+                                },
+                                {
+                                    category: 'Pièces de freinag',
+                                    brand: 'MGP INDIA',
+                                },
+                                {
+                                    category: 'Pièces moteur',
+                                    brand: 'MGP INDIA',
+                                },
+                                {
+                                    category: 'Pièces électriques',
+                                    brand: 'MGP INDIA',
+                                },
+                                {
+                                    category: 'Consommables automobiles',
+                                    brand: 'MGP INDIA',
+                                },
+                                {
+                                    category: 'Autres pièces de rechange',
+                                    brand: 'MGP INDIA',
+                                },
+                                {
+                                    category: 'TOUS TYPE DE TOLE',
+                                    brand: 'MGP',
+                                },
+                            ].map(({ category, brand }, index) => (
+
+                                <div
+                                    key={category}
+                                    className="
+                            group
+                            relative
+                            min-h-[150px]
+                            p-6
+                            sm:p-8
+                            border-r
+                            border-b
+                            border-white/10
+                            bg-alsa-dark
+                            hover:bg-white/[0.025]
+                            transition-colors
+                            duration-300
+                        "
+                                >
+
+                                    {/* Number */}
+                                    <span className="absolute top-6 right-6 text-[10px] font-mono text-gray-700 group-hover:text-alsa-blue/60 transition-colors">
+                                        {String(index + 1).padStart(2, '0')}
+                                    </span>
+
+
+                                    {/* Blue accent */}
+                                    <div className="w-5 h-px bg-alsa-blue/60 mb-6 group-hover:w-10 transition-all duration-300" />
+
+
+                                    {/* Category */}
+                                    <h3 className="
+                            text-sm
+                            sm:text-base
+                            font-black
+                            uppercase
+                            tracking-wide
+                            text-gray-200
+                            group-hover:text-white
+                            transition-colors
+                        ">
+                                        {category}
+                                    </h3>
+
+
+                                    {/* Brand */}
+                                    <p className="
+                            mt-3
+                            text-[10px]
+                            font-bold
+                            uppercase
+                            tracking-[0.18em]
+                            text-gray-600
+                            group-hover:text-gray-400
+                            transition-colors
+                        ">
+                                        {brand}
+                                    </p>
+
+                                </div>
+
+                            ))}
+
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            {/* ==========================================================
+             * SECTION: NOS ENGAGEMENTS
+             * ========================================================== */}
+            <section
+                id="engagements"
+                className="relative z-20 py-24 sm:py-32 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-black overflow-hidden"
+            >
+                <div className="max-w-7xl mx-auto">
+                    <div className="text-center max-w-3xl mx-auto mb-16 sm:mb-20">
+                        <p className="text-xs font-black tracking-[0.25em] text-alsa-red uppercase mb-4">
+                            Nos Engagements
+                        </p>
+                        <h2 className="text-3xl max-sm:text-[2rem] sm:text-4xl lg:text-5xl font-black italic tracking-tight text-white uppercase leading-tight">
+                            L'excellence à votre <span className="text-gray-400">service</span>
+                        </h2>
+                        <div className="w-14 h-1 bg-alsa-blue rounded-full mx-auto mt-6" />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+                        {[
+                            { title: 'Qualité', desc: 'Nous sélectionnons nos produits avec attention afin de répondre aux exigences du marché automobile.', color: 'alsa-red' },
+                            { title: 'Fiabilité', desc: 'Nous privilégions des produits et des partenaires répondant à nos critères professionnels.', color: 'alsa-blue' },
+                            { title: 'Disponibilité', desc: 'Nous travaillons à assurer une disponibilité régulière des références recherchées.', color: 'alsa-red' },
+                            { title: 'Service', desc: 'Nous accompagnons nos clients dans leurs demandes de prix, commandes et besoins en pièces de rechange.', color: 'alsa-blue' },
+                        ].map((item, idx) => (
+                            <div
+                                key={item.title}
+                                className="group relative p-8 sm:p-10 rounded-2xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.04] transition-colors duration-300"
+                            >
+                                <span className={`absolute top-0 left-8 w-12 h-1 bg-${item.color} rounded-b-full opacity-50 group-hover:opacity-100 group-hover:h-2 transition-all duration-300`} />
+
+                                <span className="text-5xl font-black italic text-white/5 mb-6 block">
+                                    0{idx + 1}
+                                </span>
+
+                                <h3 className="text-xl font-black uppercase tracking-wide text-white mb-3">
+                                    {item.title}
+                                </h3>
+
+                                <p className="text-sm text-gray-400 leading-relaxed">
+                                    {item.desc}
+                                </p>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+            {/* ==========================================================
+ * SECTION: NOTRE VISION
+ * ========================================================== */}
+            <section
+                id="vision"
+                className="relative z-20 py-24 sm:py-32 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-dark overflow-hidden"
+            >
+                <div className="max-w-7xl mx-auto">
+                    <div className="max-w-4xl">
+                        <p className="text-xs font-black tracking-[0.25em] text-alsa-blue uppercase mb-4">
+                            Notre Vision
+                        </p>
+
+                        <h2 className="text-3xl max-sm:text-[2rem] sm:text-5xl lg:text-6xl font-black italic tracking-tight text-white uppercase leading-tight mb-6">
+                            Un partenaire de référence
+                        </h2>
+
+                        <div className="w-14 h-1 bg-alsa-red rounded-full mb-8" />
+
+                        <div className="space-y-5 text-sm sm:text-base text-gray-400 leading-relaxed">
+                            <p>
+                                Développer SARL ALSA AUTO comme un partenaire de référence dans le domaine
+                                des pièces de rechange automobiles en Algérie et à l’international.
+                            </p>
+
+                            <p>
+                                Nous souhaitons construire des partenariats solides et durables avec nos
+                                clients et fournisseurs.
+                            </p>
                         </div>
                     </div>
                 </div>
             </section>
 
             {/* ==========================================================
-             * OMTECHT PRODUCT SPOTLIGHT SECTION
+             * SECTION: CONTACT
              * ========================================================== */}
             <section
-                id="omtecht-section"
-                className="relative z-20 py-24 px-4 sm:px-6 lg:px-8 bg-alsa-dark border-t border-white/5"
+                id="contact"
+                className="relative z-20 py-24 sm:py-32 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-dark overflow-hidden"
             >
-                <div className="max-w-7xl mx-auto">
-                    <div className="glass-panel p-8 sm:p-14 rounded-3xl border border-white/10 relative overflow-hidden">
-                        {/* Background subtle red glow */}
-                        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-alsa-red/10 rounded-full blur-3xl pointer-events-none" />
+                {/* Subtle blue ambient light for contact */}
+                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-alsa-blue/5 rounded-full blur-[120px] pointer-events-none" />
 
-                        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                            {/* Left Product Description */}
-                            <div className="lg:col-span-6 space-y-6">
-                                <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-alsa-red/15 border border-alsa-red/30 text-xs font-bold tracking-wider text-alsa-red uppercase">
-                                    Gamme en Vedette
+                <div className="relative max-w-7xl mx-auto">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-center">
+
+                        <div className="lg:col-span-5">
+                            <p className="text-xs font-black tracking-[0.25em] text-alsa-blue uppercase mb-4">
+                                Contactez-nous
+                            </p>
+                            <h2 className="text-3xl max-sm:text-[2.25rem] sm:text-5xl lg:text-6xl font-black italic tracking-tight text-white uppercase leading-[1.05] sm:leading-[0.95] mb-8">
+                                Prêt à <span className="text-gray-400">collaborer ?</span>
+                            </h2>
+                            <p className="text-gray-400 leading-relaxed mb-8 max-w-md">
+                                Pour toute demande concernant nos produits, tarifs, catalogue ou partenariat commercial, n’hésitez pas à nous contacter.
+                            </p>
+                            <a
+                                href="mailto:Alsa-auto@hotmail.com"
+                                className="inline-flex items-center justify-center w-full sm:w-auto gap-3 px-6 sm:px-8 py-3.5 sm:py-4 bg-white text-alsa-black hover:bg-gray-200 rounded-lg font-bold text-xs uppercase tracking-widest shadow-xl hover:gap-4 transition-all duration-300"
+                            >
+                                <span>NOUS ÉCRIRE</span>
+                                <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                >
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                </svg>
+                            </a>
+                        </div>
+
+                        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-6 items-center">
+                            {/* Address Card */}
+                            <div className="p-6 sm:p-8 rounded-2xl border border-white/5 bg-black/40">
+                                <div className="w-10 h-10 rounded-full bg-alsa-red/10 flex items-center justify-center mb-6">
+                                    <svg className="w-5 h-5 text-alsa-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
                                 </div>
-                                <h3 className="text-3xl sm:text-5xl font-black italic text-white uppercase tracking-tight">
-                                    Freinage <span className="text-alsa-red">OMTECHT</span>
-                                </h3>
-                                <div className="text-lg font-bold text-gray-200">
-                                    Plaquettes et Disques de frein automobile
-                                </div>
-                                <p className="text-gray-400 text-sm sm:text-base leading-relaxed">
-                                    SARL ALSA AUTO assure la distribution professionnelle des composants de freinage de la marque OMTECHT. Des pièces de haute précision destinées à garantir une réponse de freinage fiable et durable.
+                                <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-3">Siège Social & Dépôt</h4>
+                                <p className="text-sm text-gray-400 leading-relaxed">
+                                    Cité Laaroussi Hamoud N°64, Khraicia, Alger<br />
+                                    Route Ouled Ibrahim, Hammadi, Boumerdès, Algérie
                                 </p>
-
-                                <div className="space-y-3.5 pt-2">
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-5 h-5 rounded bg-alsa-red/20 text-alsa-red flex items-center justify-center text-xs font-bold flex-shrink-0">
-                                            ✓
-                                        </div>
-                                        <span className="text-sm text-gray-300 font-medium">
-                                            Disques ventilés, perforés et rainurés
-                                        </span>
+                            </div>
+                            <div className="space-y-6">
+                                {/* Phone Card */}
+                                <div className="p-6 sm:p-8 rounded-2xl border border-white/5 bg-black/40">
+                                    <div className="w-10 h-10 rounded-full bg-alsa-blue/10 flex items-center justify-center mb-6">
+                                        <svg className="w-5 h-5 text-alsa-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                                        </svg>
                                     </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-5 h-5 rounded bg-alsa-red/20 text-alsa-red flex items-center justify-center text-xs font-bold flex-shrink-0">
-                                            ✓
-                                        </div>
-                                        <span className="text-sm text-gray-300 font-medium">
-                                            Plaquettes de frein à coefficient de friction stable
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="w-5 h-5 rounded bg-alsa-red/20 text-alsa-red flex items-center justify-center text-xs font-bold flex-shrink-0">
-                                            ✓
-                                        </div>
-                                        <span className="text-sm text-gray-300 font-medium">
-                                            Approvisionnement régulier pour les professionnels
-                                        </span>
+                                    <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-3">WhatsApp / Téléphone</h4>
+                                    <div className="space-y-2 text-sm text-gray-400 font-medium">
+                                        <p>0551 49 32 19</p>
+                                        <p>0560 48 95 83</p>
+                                        <p>0560 49 46 55</p>
                                     </div>
                                 </div>
-                            </div>
 
-                            {/* Right Technical Wheel & Caliper Preview */}
-                            <div className="lg:col-span-6 relative flex items-center justify-center bg-alsa-black/70 rounded-2xl p-6 sm:p-10 border border-white/5 shadow-2xl">
-                                <div className="w-full max-w-[360px] sm:max-w-[420px] aspect-square flex items-center justify-center">
-                                    <HeroWheel className="w-full h-full" />
+                                {/* Email Card */}
+                                <div className="p-6 sm:p-8 rounded-2xl border border-white/5 bg-black/40">
+                                    <div className="w-10 h-10 rounded-full bg-alsa-red/10 flex items-center justify-center mb-6">
+                                        <svg className="w-5 h-5 text-alsa-red" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                        </svg>
+                                    </div>
+                                    <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-3">E-mail</h4>
+                                    <div className="space-y-2 text-sm text-gray-400 font-medium break-all">
+                                        <p>Alsa-auto@hotmail.com
+                                            <span className="block text-xs text-gray-600 mt-1">
+                                                GERANT
+                                            </span>
+                                        </p>
+                                        <p>assistantealsaauto@gmail.com
+                                            <span className="block text-xs text-gray-600 mt-1">
+                                                ASSISTANTE COMMERCIALE
+                                            </span>
+                                        </p>
+                                        <p>alsa.automobiles@gmail.com
+                                            <span className="block text-xs text-gray-600 mt-1">
+                                                DIRECTION DE VENTE ET COMMERCE
+                                            </span>
+                                        </p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
                     </div>
                 </div>
             </section>

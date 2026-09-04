@@ -26,6 +26,7 @@ export default {
                     red: '#e61e2b',
                     'red-dark': '#b0121c',
                     amber: '#f59e0b',
+                    blue: '#1D4ED8'
                 },
             },
         },

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 export default function Navbar() {
     const [scrolled, setScrolled] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -13,11 +14,10 @@ export default function Navbar() {
 
     return (
         <header
-            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-                scrolled
-                    ? 'glass-panel py-4 shadow-2xl shadow-black/80 border-b border-white/5'
-                    : 'bg-transparent py-6'
-            }`}
+            className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
+                ? 'glass-panel py-4 shadow-2xl shadow-black/80 border-b border-white/5'
+                : 'bg-transparent py-6'
+                }`}
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between">
@@ -52,14 +52,14 @@ export default function Navbar() {
                             Accueil
                         </a>
                         <a
-                            href="#activite"
-                            className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
+                            href="#about"
+                            className="text-xs font-semibold tracking-wide text-gray-300 hover:text-alsa-blue transition-colors"
                         >
                             À propos
                         </a>
                         <a
-                            href="#omtecht-section"
-                            className="text-xs font-semibold tracking-wide text-gray-300 hover:text-alsa-red transition-colors"
+                            href="#products"
+                            className="text-xs font-semibold tracking-wide text-gray-300 hover:text-alsa-blue transition-colors"
                         >
                             Nos produits
                         </a>
@@ -70,6 +70,12 @@ export default function Navbar() {
                             Nos engagements
                         </a>
                         <a
+                            href="#vision"
+                            className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
+                        >
+                            Notre vision
+                        </a>
+                        <a
                             href="#contact"
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
                         >
@@ -77,11 +83,11 @@ export default function Navbar() {
                         </a>
                     </nav>
 
-                    {/* Contact Action Pill Button */}
-                    <div className="flex items-center">
+                    {/* Contact Action Pill Button (Desktop) & Mobile Toggle */}
+                    <div className="flex items-center gap-4">
                         <a
                             href="#contact"
-                            className="glass-pill inline-flex items-center gap-2.5 px-4 py-2 text-xs font-medium tracking-wide text-white hover:border-alsa-red/50 hover:bg-white/5 rounded-full transition-all duration-200"
+                            className="hidden sm:inline-flex glass-pill items-center gap-2.5 px-4 py-2 text-xs font-medium tracking-wide text-white hover:border-alsa-blue/50 hover:bg-white/5 rounded-full transition-all duration-200"
                         >
                             <svg
                                 className="w-3.5 h-3.5 text-gray-300"
@@ -98,9 +104,46 @@ export default function Navbar() {
                             </svg>
                             <span>Nous contacter</span>
                         </a>
+
+                        <button
+                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            className="md:hidden text-white p-2 focus:outline-none"
+                            aria-label="Toggle menu"
+                        >
+                            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                {mobileMenuOpen ? (
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                ) : (
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                                )}
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>
+
+            {/* Mobile Navigation Menu */}
+            {mobileMenuOpen && (
+                <div className="md:hidden absolute top-full left-0 right-0 bg-alsa-black/95 backdrop-blur-lg border-b border-white/10 shadow-2xl p-4 flex flex-col gap-2">
+                    {[
+                        { href: '#hero', label: 'Accueil' },
+                        { href: '#about', label: 'À propos' },
+                        { href: '#products', label: 'Nos produits' },
+                        { href: '#engagements', label: 'Nos engagements' },
+                        { href: '#vision', label: 'Notre vision' },
+                        { href: '#contact', label: 'Contact' },
+                    ].map((link) => (
+                        <a
+                            key={link.href}
+                            href={link.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="text-sm font-semibold tracking-wide text-white px-4 py-3 rounded-lg hover:bg-white/5 transition-colors"
+                        >
+                            {link.label}
+                        </a>
+                    ))}
+                </div>
+            )}
         </header>
     );
 }
