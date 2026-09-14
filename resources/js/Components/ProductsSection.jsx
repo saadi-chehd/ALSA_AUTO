@@ -162,6 +162,13 @@ export default function ProductsSection() {
                 { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }
             );
         }
+
+        // Recalculate all ScrollTrigger positions after layout height change
+        // (brand switch changes the product grid height, shifting downstream sections)
+        const refreshTimer = setTimeout(() => {
+            ScrollTrigger.refresh();
+        }, 50);
+        return () => clearTimeout(refreshTimer);
     }, [selectedBrandId, selectedCategory]);
 
     // Viewport entrance animation
@@ -178,7 +185,7 @@ export default function ProductsSection() {
                     scrollTrigger: {
                         trigger: sectionRef.current,
                         start: 'top 80%',
-                        toggleActions: 'play reverse play reverse',
+                        toggleActions: 'play none none reset',
                     },
                 }
             );
@@ -195,7 +202,7 @@ export default function ProductsSection() {
                     scrollTrigger: {
                         trigger: sectionRef.current,
                         start: 'top 75%',
-                        toggleActions: 'play reverse play reverse',
+                        toggleActions: 'play none none reset',
                     },
                 }
             );

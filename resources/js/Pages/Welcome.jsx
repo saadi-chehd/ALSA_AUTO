@@ -210,7 +210,7 @@ export default function Welcome() {
                 scrollTrigger: {
                     trigger: '#about',
                     start: 'top 75%',
-                    toggleActions: 'play reverse play reverse',
+                    toggleActions: 'play none none reset',
                 },
             });
 
@@ -249,7 +249,7 @@ export default function Welcome() {
                     scrollTrigger: {
                         trigger: '#engagements',
                         start: 'top 80%',
-                        toggleActions: 'play reverse play reverse',
+                        toggleActions: 'play none none reset',
                     },
                 }
             );
@@ -263,25 +263,27 @@ export default function Welcome() {
                 '#engagements .grid > div'
             );
 
-            gsap.set(engagementCards, {
-                opacity: 0,
-                y: 80,
-                scale: 0.95,
-            });
-
-            gsap.to(engagementCards, {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                duration: 0.9,
-                stagger: 0.15,
-                ease: 'power3.out',
-                scrollTrigger: {
-                    trigger: '#engagements .grid',
-                    start: 'top 85%',
-                    toggleActions: 'play reverse play reverse',
+            gsap.fromTo(
+                engagementCards,
+                {
+                    opacity: 0,
+                    y: 80,
+                    scale: 0.95,
                 },
-            });
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.9,
+                    stagger: 0.15,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: '#engagements',
+                        start: 'top 75%',
+                        toggleActions: 'play none none reset',
+                    },
+                }
+            );
 
 
             /* ==========================================================
@@ -302,7 +304,7 @@ export default function Welcome() {
                     scrollTrigger: {
                         trigger: '#vision',
                         start: 'top 80%',
-                        toggleActions: 'play reverse play reverse',
+                        toggleActions: 'play none none reset',
                     },
                 }
             );

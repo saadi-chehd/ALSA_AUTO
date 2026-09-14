@@ -12,6 +12,18 @@ export default function Navbar() {
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
+    const handleNavClick = (e, href) => {
+        if (!href.startsWith('#')) return;
+        e.preventDefault();
+        const target = document.querySelector(href);
+        if (!target) return;
+        const offset = 80;
+        const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
+        window.scrollTo({ top, behavior: 'smooth' });
+        history.pushState(null, '', href);
+        setMobileMenuOpen(false);
+    };
+
     return (
         <header
             className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled
@@ -44,30 +56,35 @@ export default function Navbar() {
                     <nav className="hidden md:flex items-center gap-8">
                         <a
                             href="#hero"
+                            onClick={(e) => handleNavClick(e, '#hero')}
                             className="text-xs font-semibold tracking-wide text-white hover:text-alsa-red transition-colors"
                         >
                             Accueil
                         </a>
                         <a
                             href="#about"
+                            onClick={(e) => handleNavClick(e, '#about')}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-alsa-blue transition-colors"
                         >
                             À propos
                         </a>
                         <a
                             href="#products"
+                            onClick={(e) => handleNavClick(e, '#products')}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-alsa-blue transition-colors"
                         >
                             Nos produits
                         </a>
                         <a
                             href="#engagements"
+                            onClick={(e) => handleNavClick(e, '#engagements')}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
                         >
                             Nos engagements
                         </a>
                         <a
                             href="#vision"
+                            onClick={(e) => handleNavClick(e, '#vision')}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
                         >
                             Notre vision
@@ -79,6 +96,7 @@ export default function Navbar() {
                     <div className="flex items-center gap-4">
                         <a
                             href="#contact"
+                            onClick={(e) => handleNavClick(e, '#contact')}
                             className="hidden sm:inline-flex glass-pill items-center gap-2.5 px-4 py-2 text-xs font-medium tracking-wide text-white hover:border-alsa-blue/50 hover:bg-white/5 rounded-full transition-all duration-200"
                         >
                             <svg
@@ -128,7 +146,7 @@ export default function Navbar() {
                         <a
                             key={link.href}
                             href={link.href}
-                            onClick={() => setMobileMenuOpen(false)}
+                            onClick={(e) => handleNavClick(e, link.href)}
                             className="text-sm font-semibold tracking-wide text-white px-4 py-3 rounded-lg hover:bg-white/5 transition-colors"
                         >
                             {link.label}
