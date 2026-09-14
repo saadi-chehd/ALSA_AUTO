@@ -13,7 +13,7 @@ export default function Footer() {
                     {/* Brand */}
                     <div className="space-y-5">
                         <div>
-                            <h2 className="text-xs font-black tracking-widest text-alsa-blue uppercase mb-3">
+                            <h2 className="text-l font-black tracking-widest text-alsa-blue uppercase mb-3">
                                 SARL
                             </h2>
 
@@ -113,21 +113,21 @@ export default function Footer() {
                                 <div className="space-y-1">
                                     <a
                                         href="tel:0551493219"
-                                        className="block text-gray-300 transition-colors hover:text-white"
+                                        className="block text-gray-300 transition-colors hover:text-alsa-red"
                                     >
                                         0551 49 32 19
                                     </a>
 
                                     <a
                                         href="tel:0560489583"
-                                        className="block text-gray-300 transition-colors hover:text-white"
+                                        className="block text-gray-300 transition-colors hover:text-alsa-red"
                                     >
                                         0560 48 95 83
                                     </a>
 
                                     <a
                                         href="tel:0560494655"
-                                        className="block text-gray-300 transition-colors hover:text-white"
+                                        className="block text-gray-300 transition-colors hover:text-alsa-red"
                                     >
                                         0560 49 46 55
                                     </a>
@@ -143,21 +143,21 @@ export default function Footer() {
                                 <div className="space-y-1">
                                     <a
                                         href="mailto:Alsa-auto@hotmail.com"
-                                        className="block text-gray-300 transition-colors hover:text-white break-all"
+                                        className="block text-gray-300 transition-colors hover:text-alsa-red break-all"
                                     >
                                         Alsa-auto@hotmail.com
                                     </a>
 
                                     <a
                                         href="mailto:assistantealsaauto@gmail.com"
-                                        className="block text-gray-300 transition-colors hover:text-white break-all"
+                                        className="block text-gray-300 transition-colors hover:text-alsa-red break-all"
                                     >
                                         assistantealsaauto@gmail.com
                                     </a>
 
                                     <a
                                         href="mailto:alsa.automobiles@gmail.com"
-                                        className="block text-gray-300 transition-colors hover:text-white break-all"
+                                        className="block text-gray-300 transition-colors hover:text-alsa-red break-all"
                                     >
                                         alsa.automobiles@gmail.com
                                     </a>

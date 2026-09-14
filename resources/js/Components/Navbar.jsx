@@ -22,27 +22,24 @@ export default function Navbar() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between">
                     {/* Brand Logo & Name */}
-                    <a href="#hero" className="flex items-center gap-3.5 group">
-                        <div className="w-8 h-8 rounded-lg bg-alsa-red flex items-center justify-center shadow-lg shadow-alsa-red/30 ring-1 ring-white/20">
-                            {/* Hexagonal Automotive Emblem */}
-                            <svg
-                                className="w-4 h-4 text-white"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" />
-                                <circle cx="12" cy="12" r="3" fill="white" />
-                            </svg>
+                    <a
+                        href="#hero"
+                        className="flex items-center gap-3.5 group"
+                    >
+                        {/* ALSA Logo */}
+                        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white flex items-center justify-center overflow-hidden shadow-lg shadow-black/20 ring-1 ring-white/20 transition-transform duration-300 group-hover:scale-105">
+                            <img
+                                src="/images/company/alsa-logo.png"
+                                alt="SARL ALSA AUTO"
+                                className="w-[85%] h-[85%] object-contain"
+                            />
                         </div>
+
+                        {/* Company Name */}
                         <span className="text-base sm:text-lg font-black tracking-wider text-white uppercase italic">
                             SARL ALSA AUTO
                         </span>
                     </a>
-
                     {/* Navigation Links */}
                     <nav className="hidden md:flex items-center gap-8">
                         <a
@@ -75,12 +72,7 @@ export default function Navbar() {
                         >
                             Notre vision
                         </a>
-                        <a
-                            href="#contact"
-                            className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
-                        >
-                            Contact
-                        </a>
+
                     </nav>
 
                     {/* Contact Action Pill Button (Desktop) & Mobile Toggle */}

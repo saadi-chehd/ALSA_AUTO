@@ -57,6 +57,7 @@ const HeroWheel = forwardRef(function HeroWheel(
             ) : (
                 /* Cinematic SVG Wheel & OMTECHT Caliper */
                 <div className="relative z-10 w-full max-w-[580px] sm:max-w-[650px] lg:max-w-[740px] aspect-square flex items-center justify-center">
+
                     <svg
                         viewBox="0 0 800 800"
                         className="w-full h-full filter drop-shadow-[0_35px_65px_rgba(0,0,0,0.98)]"
@@ -240,7 +241,7 @@ const HeroWheel = forwardRef(function HeroWheel(
                             {/* Motion Blur Spoke Trail (creates realistic spinning sensation) */}
                             <g filter="url(#motionBlurSpokes)" opacity="0.65">
                                 {[0, 72, 144, 216, 288].map((deg) => (
-                                     <g key={`blur-${deg}`} transform={`rotate(${deg + 12} 400 400)`}>
+                                    <g key={`blur-${deg}`} transform={`rotate(${deg + 12} 400 400)`}>
                                         <path
                                             d="M 380 320 L 360 135 L 435 135 L 415 320 Z"
                                             fill="#1E293B"

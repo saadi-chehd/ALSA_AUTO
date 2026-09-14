@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Navbar from '@/Components/Navbar';
 import HeroWheel from '@/Components/HeroWheel';
 import Footer from '@/Components/Footer';
+import ProductsSection from '@/Components/ProductsSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -26,154 +27,401 @@ export default function Welcome() {
         const ctx = gsap.context(() => {
 
             /* ==========================================================
-             * HERO — NO PAGE LOAD ANIMATION
+             * HERO — INITIAL STATE
              * ========================================================== */
 
-            /*
-             * The wheel starts exactly where it normally belongs.
-             * No opacity, scale, rotation or position animation.
-             */
             gsap.set(wheelContainerRef.current, {
-                xPercent: 0,
-                yPercent: 0,
-                scale: 1,
                 rotation: 0,
-                opacity: 1,
+                scale: 0.92,
+                opacity: 0,
             });
 
-            /*
-             * Keep the hero text static as well.
-             * These elements are immediately visible when the page loads.
-             */
-            gsap.set(
-                [
-                    eyebrowRef.current,
-                    titleRef.current,
-                    subtitleRef.current,
-                    dividerRef.current,
-                    descRef.current,
-                    badgesRef.current,
-                    ctaRef.current,
-                    counterRef.current,
-                    scrollerHintRef.current,
-                ],
-                {
-                    opacity: 1,
-                    y: 0,
-                }
-            );
+            gsap.set(eyebrowRef.current, {
+                opacity: 0,
+                y: 25,
+            });
+
+            gsap.set(titleRef.current, {
+                opacity: 0,
+                y: 45,
+            });
+
+            gsap.set(subtitleRef.current, {
+                opacity: 0,
+                y: 30,
+            });
+
+            gsap.set(dividerRef.current, {
+                opacity: 0,
+                scaleX: 0,
+                transformOrigin: 'left center',
+            });
+
+            gsap.set(descRef.current, {
+                opacity: 0,
+                y: 25,
+            });
+
+            gsap.set(badgesRef.current, {
+                opacity: 0,
+                y: 20,
+            });
+
+            gsap.set(ctaRef.current, {
+                opacity: 0,
+                y: 20,
+            });
 
 
             /* ==========================================================
-             * HERO — SMOOTH SCROLL ROTATION
+             * HERO — ENTRANCE ANIMATION
              * ========================================================== */
 
-            const scrollTl = gsap.timeline({
+            const heroEntrance = gsap.timeline({
+                defaults: {
+                    ease: 'power3.out',
+                },
+            });
+
+            heroEntrance
+                .to(eyebrowRef.current, {
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.6,
+                })
+                .to(
+                    titleRef.current,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.9,
+                    },
+                    '-=0.35'
+                )
+                .to(
+                    subtitleRef.current,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.6,
+                    },
+                    '-=0.45'
+                )
+                .to(
+                    dividerRef.current,
+                    {
+                        opacity: 1,
+                        scaleX: 1,
+                        duration: 0.5,
+                    },
+                    '-=0.3'
+                )
+                .to(
+                    descRef.current,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.6,
+                    },
+                    '-=0.25'
+                )
+                .to(
+                    badgesRef.current,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.5,
+                    },
+                    '-=0.3'
+                )
+                .to(
+                    ctaRef.current,
+                    {
+                        opacity: 1,
+                        y: 0,
+                        duration: 0.5,
+                    },
+                    '-=0.25'
+                );
+
+            gsap.to(wheelContainerRef.current, {
+                opacity: 1,
+                scale: 1,
+                duration: 1.4,
+                ease: 'power3.out',
+                delay: 0.2,
+            });
+
+
+            /* ==========================================================
+             * HERO — SCROLL
+             * ========================================================== */
+
+            const heroTimeline = gsap.timeline({
                 scrollTrigger: {
                     trigger: heroPinRef.current,
-
-                    // Start controlling the wheel only when scrolling begins
                     start: 'top top',
-
-                    // Shorter and more natural scroll distance
-                    end: '+=110%',
-
-                    // Keep the hero pinned while the animation happens
+                    end: '+=80%',
                     pin: true,
-
-                    /*
-                     * Higher scrub = smoother transition.
-                     * The wheel catches up gently instead of jumping.
-                     */
-                    scrub: 2,
-
+                    scrub: 1.5,
                     anticipatePin: 1,
                 },
             });
 
-
-            /*
-             * MAIN WHEEL ROTATION
-             *
-             * IMPORTANT:
-             * - No scale
-             * - No x movement
-             * - No y movement
-             *
-             * The wheel simply rotates smoothly according to scroll.
-             */
-            scrollTl.to(
+            heroTimeline.to(
                 wheelContainerRef.current,
                 {
-                    rotation: 140,
+                    rotation: 180,
+                    scale: 1.08,
                     ease: 'none',
-                    duration: 1,
                 },
                 0
             );
 
-
-            /*
-             * Very subtle movement of the text while scrolling.
-             * This is intentionally minimal.
-             */
-            scrollTl.to(
+            heroTimeline.to(
                 leftContentRef.current,
                 {
-                    yPercent: -5,
+                    yPercent: -10,
                     ease: 'none',
-                    duration: 1,
-                },
-                0
-            );
-
-
-            /*
-             * Tiny movement of the counter.
-             */
-            scrollTl.to(
-                counterRef.current,
-                {
-                    y: -6,
-                    ease: 'none',
-                    duration: 1,
                 },
                 0
             );
 
 
             /* ==========================================================
-             * À PROPOS — SIMPLE REVEAL
+             * ABOUT — REVEAL
+             * ========================================================== */
+
+            const aboutItems = gsap.utils.toArray(
+                '#about-left-col > *'
+            );
+
+            gsap.set(aboutItems, {
+                opacity: 0,
+                y: 60,
+            });
+
+            gsap.to(aboutItems, {
+                opacity: 1,
+                y: 0,
+                duration: 0.9,
+                stagger: 0.15,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: '#about',
+                    start: 'top 75%',
+                    toggleActions: 'play reverse play reverse',
+                },
+            });
+
+
+            /* ==========================================================
+             * ABOUT — PARALLAX
+             * ========================================================== */
+
+            gsap.to('#about-left-col h2', {
+                y: -20,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '#about',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 1,
+                },
+            });
+
+
+            /* ==========================================================
+             * ENGAGEMENTS — HEADER
              * ========================================================== */
 
             gsap.fromTo(
-                '#about-left-col',
+                '#engagements .text-center',
                 {
                     opacity: 0,
-                    y: 30,
+                    y: 70,
                 },
                 {
                     opacity: 1,
                     y: 0,
-                    duration: 0.8,
-                    ease: 'power2.out',
-
+                    duration: 1,
+                    ease: 'power3.out',
                     scrollTrigger: {
-                        trigger: '#activite',
+                        trigger: '#engagements',
                         start: 'top 80%',
-                        once: true,
+                        toggleActions: 'play reverse play reverse',
                     },
                 }
             );
 
-        }, heroPinRef);
+
+            /* ==========================================================
+             * ENGAGEMENTS — CARDS
+             * ========================================================== */
+
+            const engagementCards = gsap.utils.toArray(
+                '#engagements .grid > div'
+            );
+
+            gsap.set(engagementCards, {
+                opacity: 0,
+                y: 80,
+                scale: 0.95,
+            });
+
+            gsap.to(engagementCards, {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.9,
+                stagger: 0.15,
+                ease: 'power3.out',
+                scrollTrigger: {
+                    trigger: '#engagements .grid',
+                    start: 'top 85%',
+                    toggleActions: 'play reverse play reverse',
+                },
+            });
+
+
+            /* ==========================================================
+             * VISION — REVEAL
+             * ========================================================== */
+
+            gsap.fromTo(
+                '#vision .max-w-4xl',
+                {
+                    opacity: 0,
+                    x: -100,
+                },
+                {
+                    opacity: 1,
+                    x: 0,
+                    duration: 1.1,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: '#vision',
+                        start: 'top 80%',
+                        toggleActions: 'play reverse play reverse',
+                    },
+                }
+            );
+
+
+            /* ==========================================================
+             * VISION — PARALLAX
+             * ========================================================== */
+
+            gsap.to('#vision h2', {
+                x: 40,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: '#vision',
+                    start: 'top bottom',
+                    end: 'bottom top',
+                    scrub: 1,
+                },
+            });
+
+
+            /* ==========================================================
+             * CONTACT — LEFT
+             * ========================================================== */
+
+            gsap.fromTo(
+                '#contact .lg\\:col-span-5',
+                {
+                    opacity: 0,
+                    x: -100,
+                },
+                {
+                    opacity: 1,
+                    x: 0,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: '#contact',
+                        start: 'top 85%',
+                        end: 'top 30%',
+                        scrub: 1.5,
+                    },
+                }
+            );
+
+
+            /* ==========================================================
+             * CONTACT — RIGHT
+             * ========================================================== */
+
+            gsap.fromTo(
+                '#contact .lg\\:col-span-7',
+                {
+                    opacity: 0,
+                    x: 100,
+                },
+                {
+                    opacity: 1,
+                    x: 0,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: '#contact',
+                        start: 'top 85%',
+                        end: 'top 30%',
+                        scrub: 1.5,
+                    },
+                }
+            );
+
+
+            /* ==========================================================
+             * CONTACT — CARDS
+             * ========================================================== */
+
+            const contactCards = gsap.utils.toArray(
+                '#contact .lg\\:col-span-7 > *'
+            );
+
+            gsap.fromTo(
+                contactCards,
+                {
+                    opacity: 0,
+                    y: 50,
+                },
+                {
+                    opacity: 1,
+                    y: 0,
+                    ease: 'power3.out',
+                    stagger: 0.2,
+                    scrollTrigger: {
+                        trigger: '#contact .lg\\:col-span-7',
+                        start: 'top 85%',
+                        end: 'top 25%',
+                        scrub: 1.5,
+                    },
+                }
+            );
+
+
+            /* ==========================================================
+             * REFRESH SCROLLTRIGGER
+             * ========================================================== */
+
+            ScrollTrigger.refresh();
+
+        });
 
         return () => ctx.revert();
+
     }, []);
     return (
-        <div className="bg-alsa-black text-gray-100 min-h-screen selection:bg-alsa-red selection:text-white font-sans antialiased overflow-x-hidden">
+        <div className="bg-alsa-black text-gray-100 min-h-screen selection:bg-alsa-red selection:text-white font-sans antialiased overflow-x-clip">
             <Head>
                 <title>SARL ALSA AUTO • Pièces de Rechange Automobiles</title>
+                <link
+                    rel="icon"
+                    type="image/png"
+                    href="/images/company/alsa-logo.png"
+                   
+                />
                 <meta
                     name="description"
                     content="SARL ALSA AUTO - Importation, commercialisation et distribution de pièces de rechange automobiles. Qualité • Fiabilité • Disponibilité."
@@ -189,8 +437,9 @@ export default function Welcome() {
             <section
                 id="hero"
                 ref={heroPinRef}
-                className="relative h-screen w-full flex items-center justify-between px-4 sm:px-6 lg:px-12 overflow-hidden bg-radial-hero automotive-grid pt-20"
+                className="relative h-screen w-full flex items-center justify-between px-4 sm:px-6 lg:px-12 overflow-visible overflow-x-clip bg-radial-hero automotive-grid pt-20"
             >
+
                 <div className="max-w-7xl mx-auto w-full h-full flex flex-col justify-center">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center h-full my-auto">
                         {/* LEFT COLUMN: BRANDING & PRODUCT COPY */}
@@ -283,7 +532,7 @@ export default function Welcome() {
                         </div>
 
                         {/* RIGHT COLUMN: MASSIVE 3D AUTOMOTIVE WHEEL WITH OMTECHT CALIPER */}
-                        <div className="max-lg:absolute max-lg:top-1/2 max-lg:-translate-y-1/2 max-lg:right-[-25%] max-lg:w-[120%] max-sm:right-[-40%] max-sm:w-[160%] lg:col-span-7 relative z-0 lg:z-10 flex items-center justify-center w-full h-full min-h-[380px] sm:min-h-[500px] opacity-15 sm:opacity-25 lg:opacity-100 pointer-events-none lg:pointer-events-auto">
+                        <div className="max-lg:absolute max-lg:top-1/2 max-lg:-translate-y-1/2 max-lg:right-[-25%] max-lg:w-[120%] max-sm:right-[-40%] max-sm:w-[160%] lg:col-span-7 relative z-50 flex items-center justify-center w-full h-full min-h-[380px] sm:min-h-[500px] opacity-15 sm:opacity-25 lg:opacity-100 pointer-events-none lg:pointer-events-auto">
                             <HeroWheel ref={wheelContainerRef} />
                         </div>
                     </div>
@@ -320,7 +569,7 @@ export default function Welcome() {
              * ========================================================== */}
             <section
                 id="about"
-                className="relative z-20 py-28 sm:py-36 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-black overflow-hidden"
+                className="relative z-20 py-28 sm:py-36 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-black overflow-visible"
             >
                 {/* Ambient glow */}
                 <div className="absolute top-1/3 -left-32 w-96 h-96 bg-alsa-blue/5 rounded-full blur-3xl pointer-events-none" />
@@ -382,372 +631,9 @@ export default function Welcome() {
             </section>
 
             {/* ==========================================================
-             * SECTION: NOS PRODUITS
-             * Featured + secondary grid, editorial / industrial aesthetic
+             * SECTION: NOS PRODUITS (BRAND-FOCUSED SPARE PARTS CATALOGUE)
              * ========================================================== */}
-
-            <section
-                id="products"
-                className="relative z-20 py-28 sm:py-36 px-4 sm:px-6 lg:px-12 border-t border-white/5 bg-alsa-dark overflow-hidden"
-            >
-                {/* Subtle ambient light */}
-                <div className="absolute top-1/4 -right-64 w-[700px] h-[700px] bg-alsa-red/5 rounded-full blur-[140px] pointer-events-none" />
-
-                <div className="relative max-w-7xl mx-auto">
-
-                    {/* ======================================================
-         * HEADER
-         * ====================================================== */}
-                    <div className="max-w-3xl mb-16 sm:mb-20">
-
-                        <p className="text-xs font-black tracking-[0.25em] text-alsa-blue uppercase mb-4">
-                            Nos produits
-                        </p>
-
-                        <h2 className="text-3xl max-sm:text-[2rem] sm:text-5xl lg:text-6xl font-black italic tracking-tight text-white uppercase leading-[1.05] sm:leading-[0.95]">
-                            Une gamme pour les
-                            <br />
-                            <span className="text-gray-400">
-                                professionnels
-                            </span>
-                        </h2>
-
-                        <div className="w-14 h-1 bg-alsa-red rounded-full mt-6 mb-6" />
-
-                        <p className="text-sm sm:text-base text-gray-400 leading-relaxed max-w-xl">
-                            Découvrez notre gamme de pièces de rechange automobiles
-                            destinée aux professionnels du secteur.
-                        </p>
-                    </div>
-
-
-                    {/* ======================================================
-         * FEATURED BRANDS / PRODUCT FAMILIES
-         * ====================================================== */}
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-20">
-
-                        {/* ==================================================
-             * OMTECHT — FREINAGE
-             * ================================================== */}
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
-
-                            {/* Consistent image frame */}
-                            <div className="relative aspect-[4/3] overflow-hidden bg-white">
-
-                                <img
-                                    src="/images/products/omtecht/brake-pads.jpeg"
-                                    alt="Plaquettes de frein OMTECHT"
-                                    className="
-                            w-full
-                            h-full
-                            object-contain
-                            p-8
-                            transition-transform
-                            duration-700
-                            ease-out
-                            group-hover:scale-[1.04]
-                        "
-                                />
-
-                                {/* subtle dark edge */}
-                                <div className="absolute inset-0 ring-1 ring-inset ring-black/10 pointer-events-none" />
-                            </div>
-
-                            {/* Content */}
-                            <div className="p-6 sm:p-8 bg-alsa-dark">
-
-                                <div className="flex items-center justify-between gap-4 mb-4">
-
-                                    <div>
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-red mb-2">
-                                            OMTECHT
-                                        </p>
-
-                                        <h3 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight text-white">
-                                            Freinage
-                                        </h3>
-                                    </div>
-
-                                    <span className="text-xs font-mono text-gray-600">
-                                        01
-                                    </span>
-                                </div>
-
-                                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-gray-400">
-                                    <span>Plaquettes de frein</span>
-                                    <span className="text-gray-700">•</span>
-                                    <span>Disques de frein</span>
-                                </div>
-                            </div>
-                        </div>
-
-
-                        {/* ==================================================
-             * SM MOTORENTEILE — MOTEUR
-             * ================================================== */}
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
-
-                            <div className="relative aspect-[4/3] overflow-hidden bg-[#111]">
-
-                                <img
-                                    src="/images/products/sm/engine1.jpeg"
-                                    alt="Pièces moteur SM MOTORENTEILE"
-                                    className="
-                            w-full
-                            h-full
-                            object-cover
-                            transition-transform
-                            duration-700
-                            ease-out
-                            group-hover:scale-[1.03]
-                        "
-                                />
-
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
-                            </div>
-
-                            <div className="p-6 sm:p-8 bg-alsa-dark">
-
-                                <div className="flex items-center justify-between gap-4 mb-4">
-
-                                    <div>
-                                        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-red mb-2">
-                                            SM MOTORENTEILE
-                                        </p>
-
-                                        <h3 className="text-2xl sm:text-3xl font-black italic uppercase tracking-tight text-white">
-                                            Pièces moteur
-                                        </h3>
-                                    </div>
-
-                                    <span className="text-xs font-mono text-gray-600">
-                                        02
-                                    </span>
-                                </div>
-
-                                <p className="text-xs text-gray-400">
-                                    Pièces moteur
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    {/* ======================================================
-         * SECONDARY BRAND CARDS
-         * ====================================================== */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-20">
-
-                        {/* ==================================================
-             * ATEK
-             * ================================================== */}
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
-
-                            <div className="relative aspect-[16/9] overflow-hidden bg-white">
-
-                                <img
-                                    src="/images/products/atek/suspension.jpeg"
-                                    alt="Pièces de suspension ATEK"
-                                    className="
-                            w-full
-                            h-full
-                            object-contain
-                            p-8
-                            transition-transform
-                            duration-700
-                            ease-out
-                            group-hover:scale-[1.04]
-                        "
-                                />
-                            </div>
-
-                            <div className="p-6 bg-alsa-dark">
-
-                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-blue mb-2">
-                                    ATEK
-                                </p>
-
-                                <h3 className="text-xl font-black italic uppercase tracking-tight text-white">
-                                    Pièces de suspension
-                                </h3>
-
-                            </div>
-                        </div>
-
-
-                        {/* ==================================================
-             * MGP
-             * ================================================== */}
-                        <div className="group relative overflow-hidden rounded-2xl border border-white/10 bg-black/30">
-
-                            <div className="relative aspect-[16/9] overflow-hidden bg-white">
-
-                                <img
-                                    src="/images/products/mgp/mgp1.jpeg"
-                                    alt="Produits MGP"
-                                    className="
-                            w-full
-                            h-full
-                            object-contain
-                            p-8
-                            transition-transform
-                            duration-700
-                            ease-out
-                            group-hover:scale-[1.04]
-                        "
-                                />
-                            </div>
-
-                            <div className="p-6 bg-alsa-dark">
-
-                                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alsa-blue mb-2">
-                                    MGP / MGP INDIA
-                                </p>
-
-                                <h3 className="text-xl font-black italic uppercase tracking-tight text-white">
-                                    Gamme multi-catégories
-                                </h3>
-
-                            </div>
-                        </div>
-                    </div>
-
-
-                    {/* ======================================================
-         * PRODUCT CATEGORIES
-         * ====================================================== */}
-                    <div>
-
-                        <div className="flex items-center gap-4 mb-8">
-
-                            <div className="w-8 h-px bg-alsa-red" />
-
-                            <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500">
-                                Catégories
-                            </span>
-
-                        </div>
-
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 border-t border-l border-white/10">
-
-                            {[
-                                {
-                                    category: 'Plaquettes de frein',
-                                    brand: 'OMTECHT',
-                                },
-                                {
-                                    category: 'Disques de frein',
-                                    brand: 'OMTECHT',
-                                },
-                                {
-                                    category: 'Pièces moteur',
-                                    brand: 'SM MOTORENTEILE',
-                                },
-                                {
-                                    category: 'Pièces de suspension',
-                                    brand: 'ATEK',
-                                },
-                                {
-                                    category: 'Filtres',
-                                    brand: 'MGP INDIA',
-                                },
-                                {
-                                    category: "Pièces d'embrayage",
-                                    brand: 'MGP INDIA',
-                                },
-                                {
-                                    category: 'Pièces de freinag',
-                                    brand: 'MGP INDIA',
-                                },
-                                {
-                                    category: 'Pièces moteur',
-                                    brand: 'MGP INDIA',
-                                },
-                                {
-                                    category: 'Pièces électriques',
-                                    brand: 'MGP INDIA',
-                                },
-                                {
-                                    category: 'Consommables automobiles',
-                                    brand: 'MGP INDIA',
-                                },
-                                {
-                                    category: 'Autres pièces de rechange',
-                                    brand: 'MGP INDIA',
-                                },
-                                {
-                                    category: 'TOUS TYPE DE TOLE',
-                                    brand: 'MGP',
-                                },
-                            ].map(({ category, brand }, index) => (
-
-                                <div
-                                    key={category}
-                                    className="
-                            group
-                            relative
-                            min-h-[150px]
-                            p-6
-                            sm:p-8
-                            border-r
-                            border-b
-                            border-white/10
-                            bg-alsa-dark
-                            hover:bg-white/[0.025]
-                            transition-colors
-                            duration-300
-                        "
-                                >
-
-                                    {/* Number */}
-                                    <span className="absolute top-6 right-6 text-[10px] font-mono text-gray-700 group-hover:text-alsa-blue/60 transition-colors">
-                                        {String(index + 1).padStart(2, '0')}
-                                    </span>
-
-
-                                    {/* Blue accent */}
-                                    <div className="w-5 h-px bg-alsa-blue/60 mb-6 group-hover:w-10 transition-all duration-300" />
-
-
-                                    {/* Category */}
-                                    <h3 className="
-                            text-sm
-                            sm:text-base
-                            font-black
-                            uppercase
-                            tracking-wide
-                            text-gray-200
-                            group-hover:text-white
-                            transition-colors
-                        ">
-                                        {category}
-                                    </h3>
-
-
-                                    {/* Brand */}
-                                    <p className="
-                            mt-3
-                            text-[10px]
-                            font-bold
-                            uppercase
-                            tracking-[0.18em]
-                            text-gray-600
-                            group-hover:text-gray-400
-                            transition-colors
-                        ">
-                                        {brand}
-                                    </p>
-
-                                </div>
-
-                            ))}
-
-                        </div>
-                    </div>
-
-                </div>
-            </section>
+            <ProductsSection />
 
             {/* ==========================================================
              * SECTION: NOS ENGAGEMENTS
@@ -894,9 +780,9 @@ export default function Welcome() {
                                     </div>
                                     <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-3">WhatsApp / Téléphone</h4>
                                     <div className="space-y-2 text-sm text-gray-400 font-medium">
-                                        <p>0551 49 32 19</p>
-                                        <p>0560 48 95 83</p>
-                                        <p>0560 49 46 55</p>
+                                        <a href="tel:+213551493219" className="block text-gray-300 transition-colors hover:text-alsa-red">0551 49 32 19</a>
+                                        <a href="tel:+213560489583" className="block text-gray-300 transition-colors hover:text-alsa-red">0560 48 95 83</a>
+                                        <a href="tel:+213560494655" className="block text-gray-300 transition-colors hover:text-alsa-red">0560 49 46 55</a>
                                     </div>
                                 </div>
 
@@ -909,21 +795,23 @@ export default function Welcome() {
                                     </div>
                                     <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-3">E-mail</h4>
                                     <div className="space-y-2 text-sm text-gray-400 font-medium break-all">
-                                        <p>Alsa-auto@hotmail.com
+                                        <a href="mailto:Alsa-auto@hotmail.com"
+                                            className="block text-gray-300 transition-colors hover:text-alsa-red"
+                                        >Alsa-auto@hotmail.com
                                             <span className="block text-xs text-gray-600 mt-1">
                                                 GERANT
                                             </span>
-                                        </p>
-                                        <p>assistantealsaauto@gmail.com
+                                        </a>
+                                        <a href="mailto:assistantealsaauto@gmail.com" className="block text-gray-300 transition-colors hover:text-alsa-red">assistantealsaauto@gmail.com
                                             <span className="block text-xs text-gray-600 mt-1">
                                                 ASSISTANTE COMMERCIALE
                                             </span>
-                                        </p>
-                                        <p>alsa.automobiles@gmail.com
+                                        </a>
+                                        <a href="mailto:alsa.automobiles@gmail.com" className="block text-gray-300 transition-colors hover:text-alsa-red">alsa.automobiles@gmail.com
                                             <span className="block text-xs text-gray-600 mt-1">
                                                 DIRECTION DE VENTE ET COMMERCE
                                             </span>
-                                        </p>
+                                        </a>
                                     </div>
                                 </div>
                             </div>
