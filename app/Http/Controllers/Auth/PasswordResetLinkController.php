@@ -44,8 +44,13 @@ class PasswordResetLinkController extends Controller
             return back()->with('status', __($status));
         }
 
-        throw ValidationException::withMessages([
-            'email' => [trans($status)],
-        ]);
+        if ($status == Password::RESET_THROTTLED) {
+            throw ValidationException::withMessages([
+                'email' => [trans($status)],
+            ]);
+        }
+
+        // To prevent account/email enumeration, return generic success message if the user does not exist
+        return back()->with('status', __(Password::RESET_LINK_SENT));
     }
 }

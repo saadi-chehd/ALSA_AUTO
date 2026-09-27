@@ -9,7 +9,7 @@ import ProductsSection from '@/Components/ProductsSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Welcome() {
+export default function Welcome({ dbProducts }) {
     const heroPinRef = useRef(null);
     const wheelContainerRef = useRef(null);
     const leftContentRef = useRef(null);
@@ -635,7 +635,7 @@ export default function Welcome() {
             {/* ==========================================================
              * SECTION: NOS PRODUITS (BRAND-FOCUSED SPARE PARTS CATALOGUE)
              * ========================================================== */}
-            <ProductsSection />
+            <ProductsSection dbProducts={dbProducts} />
 
             {/* ==========================================================
              * SECTION: NOS ENGAGEMENTS

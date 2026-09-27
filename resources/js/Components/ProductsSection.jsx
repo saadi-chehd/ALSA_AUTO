@@ -64,7 +64,7 @@ const CATEGORY_NAMES = {
     'Pieces-embrayage': 'Pièces d\'embrayage',
 };
 
-export default function ProductsSection() {
+export default function ProductsSection({ dbProducts = [] }) {
     // Selected brand ID (defaults to represented brand OMTECHT)
     const [selectedBrandId, setSelectedBrandId] = useState('omtecht');
     // Selected category filter within brand ('ALL' or category name)
@@ -86,8 +86,32 @@ export default function ProductsSection() {
         'mgp-india',
     ];
 
-    // Consolidate MARUTI SUZUKI GENUINE PARTS, DKMAX, and À IDENTIFIER into MGP INDIA, and exclude removed products
+    // Combine DB products with static catalog (if DB is empty, use static as fallback)
     const consolidatedCatalog = useMemo(() => {
+        // If we have DB products, use them (mapping brand slugs correctly)
+        if (dbProducts && dbProducts.length > 0) {
+            return dbProducts.map(item => {
+                let normalizedBrand = (item.brand || '')
+                    .toLowerCase()
+                    .trim()
+                    .replace(/\s+/g, '-');
+
+                if (['maruti-suzuki-genuine-parts', 'dkmax', 'a-identifier'].includes(normalizedBrand)) {
+                    normalizedBrand = 'mgp-india';
+                }
+
+                return {
+                    ...item,
+                    product: item.name || item.product,
+                    brand: normalizedBrand,
+                    original_brand: item.brand,
+                    category: item.category || '',
+                    image: item.image || '/images/placeholders/part-placeholder.jpg',
+                };
+            });
+        }
+
+        // Fallback to static catalog if no DB products
         return catalogData
             .filter((item) => !(item.brand === 'atek' && item.image.includes('suspension-01.jpg')))
             .map((item) => {
@@ -96,7 +120,7 @@ export default function ProductsSection() {
                 }
                 return item;
             });
-    }, []);
+    }, [dbProducts]);
 
     // Current selected brand config
     const currentBrand = BRANDS_CONFIG[selectedBrandId] || BRANDS_CONFIG['omtecht'];
