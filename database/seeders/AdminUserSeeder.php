@@ -11,10 +11,10 @@ class AdminUserSeeder extends Seeder
     public function run(): void
     {
         User::firstOrCreate(
-            ['email' => 'admin@alsaauto.com'],
+            ['email' => env('ADMIN_EMAIL')],
             [
                 'name' => 'Admin ALSA',
-                'password' => Hash::make('password'),
+                'password' => Hash::make(env('ADMIN_PASSWORD')),
                 'is_admin' => true,
             ]
         );
