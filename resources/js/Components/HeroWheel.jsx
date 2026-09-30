@@ -22,23 +22,23 @@ const HeroWheel = forwardRef(function HeroWheel(
     return (
         <div
             ref={ref}
-            className={`relative w-full h-full flex items-center justify-center select-none ${className}`}
-            style={{ willChange: 'transform, opacity' }}
+            className={`relative w-full h-full flex items-center justify-center select-none transform-gpu ${className}`}
+            style={{ willChange: 'transform, opacity', transform: 'translateZ(0)' }}
         >
             {/* 1. ATMOSPHERIC SMOKE / TIRE MIST PLUMES */}
             <div className="absolute -inset-16 pointer-events-none overflow-visible">
                 {/* Top-Right Smoke Cloud */}
-                <div className="smoke-cloud-1 absolute top-[5%] right-[5%] w-[420px] h-[380px] rounded-full opacity-60 animate-pulse" style={{ animationDuration: '6s' }} />
+                <div className="smoke-cloud-1 absolute top-[5%] right-[5%] w-[420px] h-[380px] rounded-full opacity-60 animate-pulse max-sm:opacity-35 max-sm:scale-75" style={{ animationDuration: '6s' }} />
                 {/* Left Smoke Cloud wrapping around wheel */}
-                <div className="smoke-cloud-2 absolute bottom-[10%] -left-[15%] w-[480px] h-[400px] rounded-full opacity-50" />
+                <div className="smoke-cloud-2 absolute bottom-[10%] -left-[15%] w-[480px] h-[400px] rounded-full opacity-50 max-sm:opacity-30 max-sm:scale-75" />
                 {/* Center Road Friction Mist */}
-                <div className="absolute inset-0 bg-radial-smoke opacity-75 blur-3xl pointer-events-none" />
+                <div className="absolute inset-0 bg-radial-smoke opacity-75 max-sm:opacity-40 blur-xl sm:blur-3xl pointer-events-none" />
             </div>
 
             {/* 2. OMTECHT BRAKE GLOW HIGHLIGHT */}
             <div
                 id="omtecht-caliper-flare"
-                className="absolute top-[28%] right-[10%] w-60 h-60 rounded-full bg-alsa-red/25 blur-3xl pointer-events-none transition-all duration-300"
+                className="absolute top-[28%] right-[10%] w-60 h-60 rounded-full bg-alsa-red/25 blur-xl sm:blur-3xl pointer-events-none transition-all duration-300"
             />
 
             {/* 3. WET ASPHALT GROUND REFLECTION BENEATH TIRE */}
@@ -51,7 +51,7 @@ const HeroWheel = forwardRef(function HeroWheel(
                     <img
                         src={imageSrc}
                         alt="Roue et Frein OMTECHT - SARL ALSA AUTO"
-                        className="w-full h-full object-contain filter drop-shadow-[0_30px_60px_rgba(0,0,0,0.95)]"
+                        className="w-full h-full object-contain filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.85)] sm:drop-shadow-[0_30px_60px_rgba(0,0,0,0.95)]"
                     />
                 </div>
             ) : (
@@ -60,7 +60,7 @@ const HeroWheel = forwardRef(function HeroWheel(
 
                     <svg
                         viewBox="0 0 800 800"
-                        className="w-full h-full filter drop-shadow-[0_35px_65px_rgba(0,0,0,0.98)]"
+                        className="w-full h-full filter drop-shadow-[0_15px_30px_rgba(0,0,0,0.85)] sm:drop-shadow-[0_35px_65px_rgba(0,0,0,0.98)]"
                         fill="none"
                         xmlns="http://www.w3.org/2000/svg"
                     >

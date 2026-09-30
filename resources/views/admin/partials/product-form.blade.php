@@ -152,7 +152,7 @@
         type="file"
         name="image"
         accept="image/*"
-        class="w-full bg-[#1e222d] border border-white/[0.06] rounded-lg px-4 py-2.5 text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-[#13161f] file:text-white hover:file:bg-white/[0.1] transition-colors"
+        class="w-full bg-[#1e222d] border border-white/[0.06] rounded-lg px-3 sm:px-4 py-2 sm:py-2.5 text-xs sm:text-sm text-gray-400 file:mr-2 sm:file:mr-4 file:py-1.5 sm:file:py-2 file:px-3 sm:file:px-4 file:rounded-full file:border-0 file:text-xs file:font-medium file:bg-[#13161f] file:text-white hover:file:bg-white/[0.1] transition-colors"
     >
 
     @error('image')
@@ -163,22 +163,20 @@
 </div>
 
 <!-- Actions -->
-
-<div class="flex items-center gap-3 mt-8 pt-6 border-t border-white/[0.06]">
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-8 pt-6 border-t border-white/[0.06]">
 
 <button
     type="submit"
-    class="bg-alsa-red hover:bg-alsa-red-d text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors"
+    class="w-full sm:w-auto bg-alsa-red hover:bg-alsa-red-d text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors text-center justify-center"
 >
    {{ $product->exists ? 'Mettre à jour le produit' : 'Ajouter le produit' }}
 </button>
 
 <a
     href="{{ route('admin.products.index') }}"
-    class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.05] transition-colors"
+    class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.05] transition-colors text-center justify-center"
 >
     Annuler
 </a>
-
 
 </div>

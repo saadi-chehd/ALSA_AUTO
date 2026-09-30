@@ -30,11 +30,6 @@ export default function Welcome({ dbProducts }) {
              * HERO — INITIAL STATE
              * ========================================================== */
 
-            gsap.set(wheelContainerRef.current, {
-                rotation: 0,
-                scale: 0.92,
-                opacity: 0,
-            });
 
             gsap.set(eyebrowRef.current, {
                 opacity: 0,
@@ -74,7 +69,7 @@ export default function Welcome({ dbProducts }) {
 
 
             /* ==========================================================
-             * HERO — ENTRANCE ANIMATION
+             * HERO — ENTRANCE & SCROLL (RESPONSIVE GSAP)
              * ========================================================== */
 
             const heroEntrance = gsap.timeline({
@@ -144,48 +139,92 @@ export default function Welcome({ dbProducts }) {
                     '-=0.25'
                 );
 
-            gsap.to(wheelContainerRef.current, {
-                opacity: 1,
-                scale: 1,
-                duration: 1.4,
-                ease: 'power3.out',
-                delay: 0.2,
+            const mm = gsap.matchMedia();
+
+            // Desktop (1024px+): Exact original cinematic animations and timings
+            mm.add('(min-width: 1024px)', () => {
+                gsap.set(wheelContainerRef.current, {
+                    rotation: 0,
+                    scale: 0.92,
+                    opacity: 0,
+                });
+
+                gsap.to(wheelContainerRef.current, {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 1.4,
+                    ease: 'power3.out',
+                    delay: 0.2,
+                });
+
+                const heroTimeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: heroPinRef.current,
+                        start: 'top top',
+                        end: '+=80%',
+                        pin: true,
+                        scrub: 1.5,
+                        anticipatePin: 1,
+                    },
+                });
+
+                heroTimeline.to(
+                    wheelContainerRef.current,
+                    {
+                        rotation: 180,
+                        scale: 1.08,
+                        ease: 'none',
+                    },
+                    0
+                );
+
+                heroTimeline.to(
+                    leftContentRef.current,
+                    {
+                        yPercent: -10,
+                        ease: 'none',
+                    },
+                    0
+                );
             });
 
+            // Mobile (<1024px): Fast, fluid, immediate start without lag
+            mm.add('(max-width: 1023px)', () => {
+                gsap.set(wheelContainerRef.current, {
+                    rotation: 0,
+                    scale: 0.96,
+                    opacity: 0.35,
+                });
 
-            /* ==========================================================
-             * HERO — SCROLL
-             * ========================================================== */
+                gsap.to(wheelContainerRef.current, {
+                    opacity: 1,
+                    scale: 1,
+                    duration: 0.45,
+                    ease: 'power2.out',
+                    delay: 0,
+                });
 
-            const heroTimeline = gsap.timeline({
-                scrollTrigger: {
-                    trigger: heroPinRef.current,
-                    start: 'top top',
-                    end: '+=80%',
-                    pin: true,
-                    scrub: 1.5,
-                    anticipatePin: 1,
-                },
+                const mobileHeroTimeline = gsap.timeline({
+                    scrollTrigger: {
+                        trigger: heroPinRef.current,
+                        start: 'top top',
+                        end: '+=60%',
+                        pin: false,
+                        scrub: 0.4,
+                    },
+                });
+
+                mobileHeroTimeline.to(
+                    wheelContainerRef.current,
+                    {
+                        rotation: 140,
+                        scale: 1.04,
+                        ease: 'none',
+                        force3D: true,
+                    },
+                    0
+                );
             });
-
-            heroTimeline.to(
-                wheelContainerRef.current,
-                {
-                    rotation: 180,
-                    scale: 1.08,
-                    ease: 'none',
-                },
-                0
-            );
-
-            heroTimeline.to(
-                leftContentRef.current,
-                {
-                    yPercent: -10,
-                    ease: 'none',
-                },
-                0
-            );
 
 
             /* ==========================================================

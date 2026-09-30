@@ -26,23 +26,23 @@ export default function Edit({ mustVerifyEmail, status }) {
 
             {/* Header */}
             <header className="relative z-10 border-b border-white/[0.06] bg-[#13161f]/80 backdrop-blur-xl">
-                <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8 flex items-center justify-between">
-                    <h2 className="text-xl font-bold leading-tight text-white tracking-tight">
+                <div className="mx-auto max-w-7xl px-4 py-3.5 sm:py-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
+                    <h2 className="text-lg sm:text-xl font-bold leading-tight text-white tracking-tight">
                         ALSA <span className="text-alsa-red">AUTO</span> - Profil
                     </h2>
                     <Link
                         href="/admin"
-                        className="text-sm font-medium text-gray-400 hover:text-white transition-colors"
+                        className="text-xs sm:text-sm font-medium text-gray-400 hover:text-white transition-colors flex items-center gap-1.5"
                     >
-                        &larr; Retour au Dashboard
+                        <span>&larr;</span> Retour au Dashboard
                     </Link>
                 </div>
             </header>
 
             {/* Content */}
-            <main className="relative z-10 py-12 flex-grow">
-                <div className="mx-auto max-w-4xl space-y-8 sm:px-6 lg:px-8">
-                    <div className="bg-[#13161f]/95 backdrop-blur-xl p-4 shadow-2xl sm:rounded-2xl sm:p-8 border border-white/[0.07]">
+            <main className="relative z-10 py-6 sm:py-12 flex-grow">
+                <div className="mx-auto max-w-4xl space-y-6 sm:space-y-8 px-4 sm:px-6 lg:px-8">
+                    <div className="bg-[#13161f]/95 backdrop-blur-xl p-4 sm:p-8 shadow-2xl rounded-xl sm:rounded-2xl border border-white/[0.07]">
                         <UpdateProfileInformationForm
                             mustVerifyEmail={mustVerifyEmail}
                             status={status}
@@ -50,11 +50,11 @@ export default function Edit({ mustVerifyEmail, status }) {
                         />
                     </div>
 
-                    <div className="bg-[#13161f]/95 backdrop-blur-xl p-4 shadow-2xl sm:rounded-2xl sm:p-8 border border-white/[0.07]">
+                    <div className="bg-[#13161f]/95 backdrop-blur-xl p-4 sm:p-8 shadow-2xl rounded-xl sm:rounded-2xl border border-white/[0.07]">
                         <UpdatePasswordForm className="max-w-xl" />
                     </div>
 
-                    <div className="bg-[#13161f]/95 backdrop-blur-xl p-4 shadow-2xl sm:rounded-2xl sm:p-8 border border-white/[0.07]">
+                    <div className="bg-[#13161f]/95 backdrop-blur-xl p-4 sm:p-8 shadow-2xl rounded-xl sm:rounded-2xl border border-white/[0.07]">
                         <DeleteUserForm className="max-w-xl" />
                     </div>
                 </div>

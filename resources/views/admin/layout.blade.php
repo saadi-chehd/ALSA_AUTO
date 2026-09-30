@@ -81,15 +81,24 @@
         .admin-table tbody tr:hover { background: rgba(255,255,255,0.025); }
     </style>
 </head>
-<body class="h-full bg-[#07080a] text-gray-100 flex">
+<body class="h-full bg-[#07080a] text-gray-100 flex min-h-screen overflow-x-hidden">
+
+    <!-- ================================================================
+         MOBILE SIDEBAR BACKDROP
+         ================================================================ -->
+    <div id="sidebar-backdrop"
+         onclick="toggleSidebar(false)"
+         class="fixed inset-0 bg-black/70 backdrop-blur-sm z-40 hidden lg:hidden transition-opacity"
+         aria-hidden="true"></div>
 
     <!-- ================================================================
          SIDEBAR
          ================================================================ -->
-    <aside class="fixed inset-y-0 left-0 w-64 bg-[#0d0f14] border-r border-white/[0.06] flex flex-col z-50 overflow-y-auto">
+    <aside id="admin-sidebar"
+           class="fixed inset-y-0 left-0 w-64 bg-[#0d0f14] border-r border-white/[0.06] flex flex-col z-50 overflow-y-auto transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
 
-        <!-- Logo -->
-        <div class="px-6 py-5 border-b border-white/[0.06]">
+        <!-- Logo & Mobile Close -->
+        <div class="px-6 py-5 border-b border-white/[0.06] flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-lg bg-alsa-red flex items-center justify-center flex-shrink-0">
                     <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
@@ -102,6 +111,16 @@
                     <p class="text-[10px] text-gray-500 uppercase tracking-widest">Admin Panel</p>
                 </div>
             </div>
+
+            <!-- Close button for mobile -->
+            <button type="button"
+                    onclick="toggleSidebar(false)"
+                    class="lg:hidden p-1.5 -mr-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors"
+                    aria-label="Fermer le menu">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
         </div>
 
         <!-- Navigation -->
@@ -178,20 +197,33 @@
     <!-- ================================================================
          MAIN CONTENT AREA
          ================================================================ -->
-    <div class="flex-1 ml-64 flex flex-col min-h-screen">
+    <div class="flex-1 lg:ml-64 ml-0 flex flex-col min-h-screen min-w-0 w-full overflow-x-hidden">
 
         <!-- Top bar -->
-        <header class="sticky top-0 z-40 bg-[#0d0f14]/90 backdrop-blur border-b border-white/[0.06] px-8 py-4 flex items-center justify-between">
-            <div>
-                <h1 class="text-lg font-semibold text-white">@yield('page-title', 'Admin')</h1>
-                <p class="text-xs text-gray-500">@yield('page-subtitle', 'ALSA AUTO — Panneau d\'administration')</p>
+        <header class="sticky top-0 z-30 bg-[#0d0f14]/90 backdrop-blur border-b border-white/[0.06] px-4 sm:px-6 lg:px-8 py-3.5 sm:py-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Hamburger button for mobile -->
+                <button type="button"
+                        onclick="toggleSidebar(true)"
+                        class="lg:hidden p-2 -ml-2 rounded-lg text-gray-400 hover:text-white hover:bg-white/[0.06] transition-colors focus:outline-none"
+                        aria-label="Ouvrir le menu">
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                    </svg>
+                </button>
+
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-semibold text-white truncate">@yield('page-title', 'Admin')</h1>
+                    <p class="text-[11px] sm:text-xs text-gray-500 truncate">@yield('page-subtitle', 'ALSA AUTO — Panneau d\'administration')</p>
+                </div>
             </div>
-            <div class="flex items-center gap-3">
+
+            <div class="flex items-center gap-3 flex-shrink-0">
                 <div class="text-right hidden sm:block">
                     <p class="text-sm font-medium text-white">{{ auth()->user()->name }}</p>
                     <p class="text-xs text-alsa-red">Administrateur</p>
                 </div>
-                <div class="w-9 h-9 rounded-full bg-alsa-red flex items-center justify-center text-white font-semibold text-sm">
+                <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-alsa-red flex items-center justify-center text-white font-semibold text-xs sm:text-sm">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
             </div>
@@ -199,42 +231,66 @@
 
         <!-- Flash Messages -->
         @if(session('success'))
-            <div class="flash-msg mx-8 mt-5 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-5 py-4 rounded-xl text-sm font-medium">
+            <div class="flash-msg mx-4 sm:mx-6 lg:mx-8 mt-4 sm:mt-5 flex items-center gap-3 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-4 sm:px-5 py-3.5 rounded-xl text-sm font-medium">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
-                {{ session('success') }}
+                <span>{{ session('success') }}</span>
             </div>
         @endif
 
         @if(session('error'))
-            <div class="flash-msg mx-8 mt-5 flex items-center gap-3 bg-red-500/10 border border-red-500/30 text-red-400 px-5 py-4 rounded-xl text-sm font-medium">
+            <div class="flash-msg mx-4 sm:mx-6 lg:mx-8 mt-4 sm:mt-5 flex items-center gap-3 bg-red-500/10 border border-red-500/30 text-red-400 px-4 sm:px-5 py-3.5 rounded-xl text-sm font-medium">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
                 </svg>
-                {{ session('error') }}
+                <span>{{ session('error') }}</span>
             </div>
         @endif
 
         @if(session('warning'))
-            <div class="flash-msg mx-8 mt-5 flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 px-5 py-4 rounded-xl text-sm font-medium">
+            <div class="flash-msg mx-4 sm:mx-6 lg:mx-8 mt-4 sm:mt-5 flex items-center gap-3 bg-yellow-500/10 border border-yellow-500/30 text-yellow-400 px-4 sm:px-5 py-3.5 rounded-xl text-sm font-medium">
                 <svg class="w-5 h-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
                 </svg>
-                {{ session('warning') }}
+                <span>{{ session('warning') }}</span>
             </div>
         @endif
 
         <!-- Page Content -->
-        <main class="flex-1 px-8 py-8">
+        <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-8 min-w-0 max-w-full">
             @yield('content')
         </main>
 
         <!-- Footer -->
-        <footer class="px-8 py-4 border-t border-white/[0.04] text-center text-xs text-gray-600">
+        <footer class="px-4 sm:px-6 lg:px-8 py-4 border-t border-white/[0.04] text-center text-xs text-gray-600">
             ALSA AUTO Admin Panel &mdash; {{ date('Y') }}
         </footer>
     </div>
+
+    <script>
+        function toggleSidebar(show) {
+            const sidebar = document.getElementById('admin-sidebar');
+            const backdrop = document.getElementById('sidebar-backdrop');
+            if (!sidebar || !backdrop) return;
+
+            if (show) {
+                sidebar.classList.remove('-translate-x-full');
+                backdrop.classList.remove('hidden');
+                document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                backdrop.classList.add('hidden');
+                document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                toggleSidebar(false);
+            }
+        });
+    </script>
 
     @stack('scripts')
 </body>

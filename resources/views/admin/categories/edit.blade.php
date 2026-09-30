@@ -6,7 +6,7 @@
 
 @section('content')
 
-<div class="max-w-2xl bg-[#13161f] border border-white/[0.06] rounded-2xl p-6">
+<div class="max-w-2xl bg-[#13161f] border border-white/[0.06] rounded-xl sm:rounded-2xl p-4 sm:p-6 lg:p-8">
     <form action="{{ route('admin.categories.update', $category) }}" method="POST">
         @csrf
         @method('PUT')
@@ -20,11 +20,11 @@
             @enderror
         </div>
 
-        <div class="flex items-center gap-3 mt-8">
-            <button type="submit" class="bg-alsa-red hover:bg-alsa-red-d text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-8">
+            <button type="submit" class="w-full sm:w-auto bg-alsa-red hover:bg-alsa-red-d text-white px-5 py-2.5 rounded-lg text-sm font-medium transition-colors text-center justify-center">
                 Mettre à jour
             </button>
-            <a href="{{ route('admin.categories.index') }}" class="px-5 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.05] transition-colors">
+            <a href="{{ route('admin.categories.index') }}" class="w-full sm:w-auto px-5 py-2.5 rounded-lg text-sm font-medium text-gray-400 hover:text-white hover:bg-white/[0.05] transition-colors text-center justify-center">
                 Annuler
             </a>
         </div>
