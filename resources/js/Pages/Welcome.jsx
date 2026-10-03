@@ -461,7 +461,7 @@ export default function Welcome({ dbProducts }) {
                     rel="icon"
                     type="image/png"
                     href="/images/company/alsa-logo.png"
-                   
+
                 />
                 <meta
                     name="description"
@@ -821,7 +821,7 @@ export default function Welcome({ dbProducts }) {
                                     </div>
                                     <h4 className="text-sm font-bold uppercase tracking-widest text-white mb-3">WhatsApp / Téléphone</h4>
                                     <div className="space-y-2 text-sm text-gray-400 font-medium">
-                                        <a href="tel:+213551493219" className="block text-gray-300 transition-colors hover:text-alsa-red">0551 49 32 19</a>
+                                        <a href="tel:+213551493218" className="block text-gray-300 transition-colors hover:text-alsa-red">0551 49 32 18</a>
                                         <a href="tel:+213560489583" className="block text-gray-300 transition-colors hover:text-alsa-red">0560 48 95 83</a>
                                         <a href="tel:+213560494655" className="block text-gray-300 transition-colors hover:text-alsa-red">0560 49 46 55</a>
                                     </div>
