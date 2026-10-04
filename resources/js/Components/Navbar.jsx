@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
+import { usePage } from '@inertiajs/react';
 
 export default function Navbar() {
+    const { url } = usePage();
+    const isHomePage = url.split('?')[0] === '/';
+    const homeAnchor = (section) => isHomePage ? `#${section}` : `/#${section}`;
     const [scrolled, setScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -17,7 +21,7 @@ export default function Navbar() {
         e.preventDefault();
         const target = document.querySelector(href);
         if (!target) return;
-        const offset = 80;
+        const offset = 112;
         const top = target.getBoundingClientRect().top + window.pageYOffset - offset;
         window.scrollTo({ top, behavior: 'smooth' });
         history.pushState(null, '', href);
@@ -35,7 +39,7 @@ export default function Navbar() {
                 <div className="flex items-center justify-between">
                     {/* Brand Logo & Name */}
                     <a
-                        href="#hero"
+                        href={homeAnchor('hero')}
                         className="flex items-center gap-3.5 group"
                     >
                         {/* ALSA Logo */}
@@ -55,36 +59,36 @@ export default function Navbar() {
                     {/* Navigation Links */}
                     <nav className="hidden md:flex items-center gap-8">
                         <a
-                            href="#hero"
-                            onClick={(e) => handleNavClick(e, '#hero')}
+                            href={homeAnchor('hero')}
+                            onClick={(e) => handleNavClick(e, homeAnchor('hero'))}
                             className="text-xs font-semibold tracking-wide text-white hover:text-alsa-red transition-colors"
                         >
                             Accueil
                         </a>
                         <a
-                            href="#about"
-                            onClick={(e) => handleNavClick(e, '#about')}
+                            href={homeAnchor('about')}
+                            onClick={(e) => handleNavClick(e, homeAnchor('about'))}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-alsa-blue transition-colors"
                         >
                             À propos
                         </a>
                         <a
-                            href="#products"
-                            onClick={(e) => handleNavClick(e, '#products')}
+                            href={homeAnchor('products')}
+                            onClick={(e) => handleNavClick(e, homeAnchor('products'))}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-alsa-blue transition-colors"
                         >
                             Nos produits
                         </a>
                         <a
-                            href="#engagements"
-                            onClick={(e) => handleNavClick(e, '#engagements')}
+                            href={homeAnchor('engagements')}
+                            onClick={(e) => handleNavClick(e, homeAnchor('engagements'))}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
                         >
                             Nos engagements
                         </a>
                         <a
-                            href="#vision"
-                            onClick={(e) => handleNavClick(e, '#vision')}
+                            href={homeAnchor('vision')}
+                            onClick={(e) => handleNavClick(e, homeAnchor('vision'))}
                             className="text-xs font-semibold tracking-wide text-gray-300 hover:text-white transition-colors"
                         >
                             Notre vision
@@ -95,8 +99,8 @@ export default function Navbar() {
                     {/* Contact Action Pill Button (Desktop) & Mobile Toggle */}
                     <div className="flex items-center gap-4">
                         <a
-                            href="#contact"
-                            onClick={(e) => handleNavClick(e, '#contact')}
+                            href={homeAnchor('contact')}
+                            onClick={(e) => handleNavClick(e, homeAnchor('contact'))}
                             className="hidden sm:inline-flex glass-pill items-center gap-2.5 px-4 py-2 text-xs font-medium tracking-wide text-white hover:border-alsa-blue/50 hover:bg-white/5 rounded-full transition-all duration-200"
                         >
                             <svg
@@ -136,12 +140,12 @@ export default function Navbar() {
             {mobileMenuOpen && (
                 <div className="md:hidden absolute top-full left-0 right-0 bg-alsa-black/95 backdrop-blur-lg border-b border-white/10 shadow-2xl p-4 flex flex-col gap-2">
                     {[
-                        { href: '#hero', label: 'Accueil' },
-                        { href: '#about', label: 'À propos' },
-                        { href: '#products', label: 'Nos produits' },
-                        { href: '#engagements', label: 'Nos engagements' },
-                        { href: '#vision', label: 'Notre vision' },
-                        { href: '#contact', label: 'Contact' },
+                        { href: homeAnchor('hero'), label: 'Accueil' },
+                        { href: homeAnchor('about'), label: 'À propos' },
+                        { href: homeAnchor('products'), label: 'Nos produits' },
+                        { href: homeAnchor('engagements'), label: 'Nos engagements' },
+                        { href: homeAnchor('vision'), label: 'Notre vision' },
+                        { href: homeAnchor('contact'), label: 'Contact' },
                     ].map((link) => (
                         <a
                             key={link.href}
