@@ -13,6 +13,8 @@ class Product extends Model
         'slug',
         'brand',
         'part_number',
+        'ref_gdb',
+        'ref_oem',
         'category',
         'category_id',
         'description',
@@ -23,8 +25,8 @@ class Product extends Model
     ];
 
     protected $casts = [
-        'price'     => 'decimal:2',
-        'stock'     => 'integer',
+        'price' => 'decimal:2',
+        'stock' => 'integer',
         'is_active' => 'boolean',
     ];
 
@@ -32,10 +34,10 @@ class Product extends Model
     //  Relationships
     // ------------------------------------------------------------------ //
 
-   public function categoryRelation(): BelongsTo
-{
-    return $this->belongsTo(Category::class, 'category_id');
-}
+    public function categoryRelation(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
     // ------------------------------------------------------------------ //
     //  Scopes
     // ------------------------------------------------------------------ //
@@ -56,7 +58,7 @@ class Product extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        if (!$this->image) {
+        if (! $this->image) {
             return null;
         }
 
@@ -64,7 +66,7 @@ class Product extends Model
             return asset($this->image);
         }
 
-        return asset('storage/' . $this->image);
+        return asset('storage/'.$this->image);
     }
 
     // ------------------------------------------------------------------ //

@@ -3,38 +3,41 @@
 use App\Models\User;
 
 test('login screen can be rendered', function () {
-    $response = $this->get('/login');
+    $response = $this->get(route('login'));
 
-    $response->assertStatus(200);
+    $response->assertOk()
+        ->assertInertia(fn ($page) => $page->component('Auth/Login'));
 });
 
-test('users can authenticate using the login screen', function () {
-    $user = User::factory()->create();
+test('administrators can authenticate using the admin login screen', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
 
-    $response = $this->post('/login', [
-        'email' => $user->email,
+    $response = $this->post(route('login'), [
+        'email' => $admin->email,
         'password' => 'password',
     ]);
 
-    $this->assertAuthenticated();
-    $response->assertRedirect(route('dashboard', absolute: false));
+    $this->assertAuthenticatedAs($admin);
+    $response->assertRedirect(route('admin.dashboard'));
 });
 
-test('users can not authenticate with invalid password', function () {
-    $user = User::factory()->create();
+test('administrators cannot authenticate with an invalid password', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
 
-    $this->post('/login', [
-        'email' => $user->email,
+    $response = $this->from(route('login'))->post(route('login'), [
+        'email' => $admin->email,
         'password' => 'wrong-password',
     ]);
 
     $this->assertGuest();
+    $response->assertRedirect(route('login'))
+        ->assertSessionHasErrors('email');
 });
 
-test('users can logout', function () {
-    $user = User::factory()->create();
+test('authenticated administrators can logout', function () {
+    $admin = User::factory()->create(['is_admin' => true]);
 
-    $response = $this->actingAs($user)->post('/logout');
+    $response = $this->actingAs($admin)->post(route('logout'));
 
     $this->assertGuest();
     $response->assertRedirect('/');

@@ -2,9 +2,6 @@ import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-// Import curated catalog data directly from public directory
-import catalogData from '../../../public/images/products/catalog.json';
-
 // Brand metadata configuration — Factual and grounded strictly in business relationships
 const BRANDS_CONFIG = {
     'omtecht': {
@@ -64,12 +61,29 @@ const CATEGORY_NAMES = {
     'Pieces-embrayage': 'Pièces d\'embrayage',
 };
 
+function ProductImage({ src, alt, className }) {
+    const [failed, setFailed] = useState(!src);
+
+    useEffect(() => {
+        setFailed(!src);
+    }, [src]);
+
+    if (!src || failed) {
+        return (
+            <div className={`${className} flex items-center justify-center bg-slate-100 text-center text-xs font-semibold uppercase tracking-wider text-slate-500`}>
+                Image non disponible
+            </div>
+        );
+    }
+
+    return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
+}
+
 export default function ProductsSection({ dbProducts = [] }) {
-    // Selected brand ID (defaults to represented brand OMTECHT)
-    const [selectedBrandId, setSelectedBrandId] = useState('omtecht');
-    // Selected category filter within brand ('ALL' or category name)
+    const [selectedBrandId, setSelectedBrandId] = useState('all');
     const [selectedCategory, setSelectedCategory] = useState('ALL');
-    // Modal preview for inspecting a product
+    const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
     const [previewProduct, setPreviewProduct] = useState(null);
 
     const sectionRef = useRef(null);
@@ -78,59 +92,45 @@ export default function ProductsSection({ dbProducts = [] }) {
     const gridRef = useRef(null);
     const bannerRef = useRef(null);
 
-    // Ordered list of brands: OMTECHT, SM MOTORENTEILE, ATEK, and MGP INDIA
-    const orderedBrandKeys = [
-        'omtecht',
-        'sm-motorenteile',
-        'atek',
-        'mgp-india',
-    ];
+    const brandKeys = Object.keys(BRANDS_CONFIG);
+    const pageSize = 12;
 
-    // Combine DB products with static catalog (if DB is empty, use static as fallback)
+    // The Laravel database is the source of truth for catalogue products.
     const consolidatedCatalog = useMemo(() => {
-        // If we have DB products, use them (mapping brand slugs correctly)
-        if (dbProducts && dbProducts.length > 0) {
-            return dbProducts.map(item => {
-                let normalizedBrand = (item.brand || '')
-                    .toLowerCase()
-                    .trim()
-                    .replace(/\s+/g, '-');
+        return (dbProducts || []).map(item => {
+            let normalizedBrand = (item.brand || '')
+                .toLowerCase()
+                .trim()
+                .replace(/\s+/g, '-');
 
-                if (['maruti-suzuki-genuine-parts', 'dkmax', 'a-identifier'].includes(normalizedBrand)) {
-                    normalizedBrand = 'mgp-india';
-                }
+            if (['maruti-suzuki-genuine-parts', 'dkmax', 'a-identifier'].includes(normalizedBrand)) {
+                normalizedBrand = 'mgp-india';
+            }
 
-                return {
-                    ...item,
-                    product: item.name || item.product,
-                    brand: normalizedBrand,
-                    original_brand: item.brand,
-                    category: item.category || '',
-                    image: item.image || '/images/placeholders/part-placeholder.jpg',
-                };
-            });
-        }
-
-        // Fallback to static catalog if no DB products
-        return catalogData
-            .filter((item) => !(item.brand === 'atek' && item.image.includes('suspension-01.jpg')))
-            .map((item) => {
-                if (['maruti-suzuki-genuine-parts', 'dkmax', 'a-identifier'].includes(item.brand)) {
-                    return { ...item, brand: 'mgp-india' };
-                }
-                return item;
-            });
+            return {
+                ...item,
+                product: item.name || item.product,
+                brand: normalizedBrand,
+                original_brand: item.brand,
+                category: item.category || '',
+                image: item.image || null,
+            };
+        });
     }, [dbProducts]);
 
-    // Current selected brand config
-    const currentBrand = BRANDS_CONFIG[selectedBrandId] || BRANDS_CONFIG['omtecht'];
-
-    // All products for the selected brand
+    const currentBrand = selectedBrandId === 'all'
+        ? {
+            name: 'Toutes les marques',
+            mainDomain: 'Catalogue complet',
+            description: 'Parcourez les pièces disponibles chez ALSA AUTO, toutes marques confondues.',
+            isRepresentative: false,
+        }
+        : BRANDS_CONFIG[selectedBrandId];
     const brandProducts = useMemo(() => {
+        if (selectedBrandId === 'all') return consolidatedCatalog;
         return consolidatedCatalog.filter((item) => item.brand === selectedBrandId);
     }, [consolidatedCatalog, selectedBrandId]);
 
-    // Available categories for selected brand
     const availableCategories = useMemo(() => {
         const cats = new Set();
         brandProducts.forEach((item) => {
@@ -139,61 +139,50 @@ export default function ProductsSection({ dbProducts = [] }) {
         return Array.from(cats);
     }, [brandProducts]);
 
-    // Products to display after category filter
-    const displayedProducts = useMemo(() => {
-        if (selectedCategory === 'ALL') {
-            return brandProducts;
-        }
-        return brandProducts.filter((item) => item.category === selectedCategory);
-    }, [brandProducts, selectedCategory]);
+    const filteredProducts = useMemo(() => {
+        const query = searchTerm.trim().toLocaleLowerCase('fr');
 
-    // Switch brand handler
+        return brandProducts.filter((item) => {
+            const matchesCategory = selectedCategory === 'ALL' || item.category === selectedCategory;
+            if (!matchesCategory) return false;
+            if (!query) return true;
+
+            return [
+                item.product,
+                item.part_number,
+                item.ref_gdb,
+                item.ref_oem,
+                item.description,
+                item.original_brand,
+                item.brand,
+                item.category,
+            ].some((value) => String(value || '').toLocaleLowerCase('fr').includes(query));
+        });
+    }, [brandProducts, searchTerm, selectedCategory]);
+
+    const totalPages = Math.max(1, Math.ceil(filteredProducts.length / pageSize));
+    const displayedProducts = filteredProducts.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+    const brandCounts = useMemo(() => {
+        return consolidatedCatalog.reduce((counts, item) => {
+            counts[item.brand] = (counts[item.brand] || 0) + 1;
+            return counts;
+        }, {});
+    }, [consolidatedCatalog]);
+
     const handleSelectBrand = (brandId) => {
         if (brandId === selectedBrandId) return;
         setSelectedBrandId(brandId);
         setSelectedCategory('ALL');
+        setCurrentPage(1);
     };
 
-    // Smooth card transition on brand or category change
     useEffect(() => {
-        if (!gridRef.current) return;
-
-        const cards = gridRef.current.children;
-        if (cards.length > 0) {
-            gsap.fromTo(
-                cards,
-                {
-                    opacity: 0,
-                    y: 20,
-                    scale: 0.97,
-                },
-                {
-                    opacity: 1,
-                    y: 0,
-                    scale: 1,
-                    duration: 0.4,
-                    stagger: 0.04,
-                    ease: 'power2.out',
-                    overwrite: 'auto',
-                }
-            );
-        }
-
-        if (bannerRef.current) {
-            gsap.fromTo(
-                bannerRef.current,
-                { opacity: 0, y: 10 },
-                { opacity: 1, y: 0, duration: 0.35, ease: 'power2.out' }
-            );
-        }
-
-        // Recalculate all ScrollTrigger positions after layout height change
-        // (brand switch changes the product grid height, shifting downstream sections)
         const refreshTimer = setTimeout(() => {
             ScrollTrigger.refresh();
         }, 50);
         return () => clearTimeout(refreshTimer);
-    }, [selectedBrandId, selectedCategory]);
+    }, [selectedBrandId, selectedCategory, searchTerm, currentPage]);
 
     // Viewport entrance animation
     useEffect(() => {
@@ -253,24 +242,22 @@ export default function ProductsSection({ dbProducts = [] }) {
                     <div className="inline-flex items-center gap-2.5 px-3.5 py-1 rounded-full bg-white/[0.04] border border-white/10 mb-4">
                         <span className="w-1.5 h-1.5 rounded-full bg-alsa-red animate-pulse" />
                         <span className="text-[11px] font-black tracking-[0.25em] text-alsa-blue uppercase">
-                            NOS PRODUITS
+                            CATALOGUE PRODUITS
                         </span>
                     </div>
 
                     <h2 className="text-3xl max-sm:text-[2.2rem] sm:text-5xl lg:text-6xl font-black italic tracking-tight text-white uppercase leading-[1.08] sm:leading-[1.02]">
-                        PIÈCES DE
-                        <br />
-                        RECHANGE
+                        CATALOGUE DE
                         <br />
                         <span className="text-transparent bg-clip-text bg-gradient-to-r from-gray-200 via-gray-400 to-gray-500">
-                            AUTOMOBILES
+                            PIÈCES AUTO
                         </span>
                     </h2>
 
                     <div className="w-16 h-1 bg-alsa-red rounded-full mt-6 mb-6" />
 
                     <p className="text-sm sm:text-base text-gray-300/90 leading-relaxed max-w-2xl font-normal">
-                        Pièces de rechange automobiles distribuées par SARL ALSA AUTO.
+                        Retrouvez les pièces automobiles disponibles par marque et par catégorie. Recherchez par désignation ou référence.
                     </p>
                 </div>
 
@@ -282,14 +269,31 @@ export default function ProductsSection({ dbProducts = [] }) {
                     <div className="flex items-center justify-between gap-3 mb-4 px-1">
                         <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gray-400">
                             <span className="w-2 h-2 rounded-full bg-alsa-red" />
-                            <span>Nos marques</span>
+                        <span>Parcourir par marque</span>
                         </div>
                     </div>
 
                     {/* Brand Buttons */}
                     <div className="relative p-2 sm:p-2.5 bg-alsa-card/90 backdrop-blur-xl border border-white/10 rounded-2xl sm:rounded-3xl shadow-2xl shadow-black/80">
                         <div className="flex items-stretch gap-2 sm:gap-2.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-                            {orderedBrandKeys.map((brandKey) => {
+                            <button
+                                type="button"
+                                aria-pressed={selectedBrandId === 'all'}
+                                onClick={() => handleSelectBrand('all')}
+                                className={`group relative flex-shrink-0 flex flex-col justify-between text-left p-3.5 sm:p-4 rounded-xl sm:rounded-2xl transition-colors min-w-[155px] sm:min-w-[185px] border ${selectedBrandId === 'all'
+                                    ? 'bg-white/[0.08] border-white/40'
+                                    : 'bg-white/[0.02] hover:bg-white/[0.05] border-white/5 hover:border-white/15'
+                                    }`}
+                            >
+                                <span className="text-[10px] font-medium text-gray-400 mb-2 min-h-[22px]">{consolidatedCatalog.length} références</span>
+                                <span className={`text-sm sm:text-base font-black italic tracking-tight uppercase ${selectedBrandId === 'all' ? 'text-white' : 'text-gray-300 group-hover:text-white'}`}>
+                                    Toutes les marques
+                                </span>
+                                <span className="mt-3 pt-2 border-t border-white/5 text-[10px] uppercase font-bold tracking-wider text-gray-400">
+                                    {selectedBrandId === 'all' ? 'Sélectionné' : 'Voir le catalogue'}
+                                </span>
+                            </button>
+                            {brandKeys.map((brandKey) => {
                                 const brand = BRANDS_CONFIG[brandKey];
                                 const isSelected = selectedBrandId === brandKey;
                                 const isRep = brand.isRepresentative;
@@ -297,6 +301,8 @@ export default function ProductsSection({ dbProducts = [] }) {
                                 return (
                                     <button
                                         key={brandKey}
+                                        type="button"
+                                        aria-pressed={isSelected}
                                         onClick={() => handleSelectBrand(brandKey)}
                                         className={`group relative flex-shrink-0 flex flex-col justify-between text-left p-3.5 sm:p-4 rounded-xl sm:rounded-2xl transition-all duration-300 min-w-[175px] sm:min-w-[205px] border ${isSelected
                                             ? isRep
@@ -340,7 +346,7 @@ export default function ProductsSection({ dbProducts = [] }) {
                                                 ? isRep ? 'text-alsa-red' : 'text-alsa-blue'
                                                 : 'text-gray-400 group-hover:text-gray-300'
                                                 }`}>
-                                                {isSelected ? 'Sélectionné' : 'Voir les pièces'}
+                                                    {isSelected ? 'Sélectionné' : `${brandCounts[brandKey] || 0} références`}
                                             </span>
                                             <div className={`w-1.5 h-1.5 rounded-full ${isSelected
                                                 ? isRep ? 'bg-alsa-red' : 'bg-alsa-blue'
@@ -354,20 +360,16 @@ export default function ProductsSection({ dbProducts = [] }) {
                     </div>
                 </div>
 
-                {/* ======================================================
-                 * SELECTED BRAND SPOTLIGHT BANNER & CATEGORY FILTERS
-                 * ====================================================== */}
+                {/* Selected brand overview */}
                 <div
                     ref={bannerRef}
-                    className="mb-8 p-6 sm:p-8 rounded-2xl sm:rounded-3xl border border-white/10 bg-gradient-to-r from-alsa-card via-[#111520] to-[#0b0e14] relative overflow-hidden shadow-xl"
+                    className="mb-6 p-5 sm:p-7 rounded-2xl border border-white/10 bg-gradient-to-r from-alsa-card via-[#111520] to-[#0b0e14] relative overflow-hidden shadow-xl"
                 >
-                    {/* Ambient corner highlight */}
                     {currentBrand.isRepresentative && (
                         <div className="absolute -top-10 -right-10 w-44 h-44 bg-alsa-red/10 rounded-full blur-2xl pointer-events-none" />
                     )}
 
                     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-                        {/* Brand Details */}
                         <div className="max-w-2xl">
                             <div className="flex flex-wrap items-center gap-3 mb-2.5">
                                 {currentBrand.isRepresentative && (
@@ -392,46 +394,58 @@ export default function ProductsSection({ dbProducts = [] }) {
                                 </p>
                             )}
                         </div>
-
-                        {/* Category filter pills */}
-                        {availableCategories.length > 1 && (
-                            <div className="flex flex-col gap-2.5 lg:items-end">
-                                <span className="text-[11px] font-bold uppercase tracking-widest text-gray-400">
-                                    Filtrer par famille :
-                                </span>
-                                <div className="flex flex-wrap gap-2">
-                                    <button
-                                        onClick={() => setSelectedCategory('ALL')}
-                                        className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 border ${selectedCategory === 'ALL'
-                                            ? 'bg-white text-black border-white shadow-md'
-                                            : 'bg-white/[0.04] text-gray-300 hover:text-white border-white/10 hover:border-white/20'
-                                            }`}
-                                    >
-                                        Toutes
-                                    </button>
-                                    {availableCategories.map((catKey) => {
-                                        const displayCat = CATEGORY_NAMES[catKey] || catKey;
-                                        const isCatSelected = selectedCategory === catKey;
-
-                                        return (
-                                            <button
-                                                key={catKey}
-                                                onClick={() => setSelectedCategory(catKey)}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all duration-200 border ${isCatSelected
-                                                    ? currentBrand.isRepresentative
-                                                        ? 'bg-alsa-red text-white border-alsa-red shadow-lg shadow-alsa-red/30'
-                                                        : 'bg-alsa-blue text-white border-alsa-blue shadow-lg shadow-alsa-blue/30'
-                                                    : 'bg-white/[0.04] text-gray-300 hover:text-white border-white/10 hover:border-white/20'
-                                                    }`}
-                                            >
-                                                {displayCat}
-                                            </button>
-                                        );
-                                    })}
-                                </div>
-                            </div>
-                        )}
+                        <div className="flex-shrink-0 rounded-xl border border-white/10 bg-black/20 px-4 py-3">
+                            <p className="text-xl font-black text-white">{brandProducts.length}</p>
+                            <p className="text-[10px] font-bold uppercase tracking-wider text-gray-400">produits</p>
+                        </div>
                     </div>
+                </div>
+
+                <div className="mb-5 grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_280px] gap-3">
+                    <label className="relative block">
+                        <span className="sr-only">Rechercher dans le catalogue</span>
+                        <svg className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7" strokeWidth="2" />
+                            <path strokeLinecap="round" strokeWidth="2" d="m16 16 4 4" />
+                        </svg>
+                        <input
+                            type="search"
+                            value={searchTerm}
+                            onChange={(event) => { setSearchTerm(event.target.value); setCurrentPage(1); }}
+                            placeholder="Désignation, REF-IKAM, GDB, OEM…"
+                            className="w-full rounded-xl border border-white/10 bg-[#111520] py-3 pl-11 pr-4 text-sm text-white placeholder:text-gray-500 focus:border-alsa-blue focus:outline-none focus:ring-1 focus:ring-alsa-blue"
+                        />
+                    </label>
+                    <label className="block">
+                        <span className="sr-only">Filtrer par catégorie</span>
+                        <select
+                            value={selectedCategory}
+                            onChange={(event) => { setSelectedCategory(event.target.value); setCurrentPage(1); }}
+                            className="w-full rounded-xl border border-white/10 bg-[#111520] px-4 py-3 text-sm text-white focus:border-alsa-blue focus:outline-none focus:ring-1 focus:ring-alsa-blue"
+                        >
+                            <option value="ALL">Toutes les catégories</option>
+                            {availableCategories.map((category) => (
+                                <option key={category} value={category}>{CATEGORY_NAMES[category] || category}</option>
+                            ))}
+                        </select>
+                    </label>
+                </div>
+
+                <div className="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-gray-400">
+                    <p aria-live="polite">
+                        {filteredProducts.length === 0
+                            ? 'Aucun produit trouvé'
+                            : `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filteredProducts.length)} sur ${filteredProducts.length} produits`}
+                    </p>
+                    {(searchTerm || selectedCategory !== 'ALL' || selectedBrandId !== 'all') && (
+                        <button
+                            type="button"
+                            onClick={() => { setSearchTerm(''); setSelectedCategory('ALL'); setSelectedBrandId('all'); setCurrentPage(1); }}
+                            className="self-start sm:self-auto text-gray-300 underline decoration-white/20 underline-offset-4 hover:text-white"
+                        >
+                            Effacer les filtres
+                        </button>
+                    )}
                 </div>
 
                 {/* ======================================================
@@ -439,17 +453,27 @@ export default function ProductsSection({ dbProducts = [] }) {
                  * ====================================================== */}
                 <div
                     ref={gridRef}
-                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+                    className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"
                 >
                     {displayedProducts.map((item, index) => {
                         const displayCat = CATEGORY_NAMES[item.category] || item.category;
-                        const isRep = currentBrand.isRepresentative;
+                        const itemBrand = BRANDS_CONFIG[item.brand];
+                        const brandName = itemBrand?.name || item.original_brand || item.brand;
+                        const isOmtecht = item.brand === 'omtecht';
+                        const isRep = Boolean(itemBrand?.isRepresentative);
+                        const hasReferenceDetails = Boolean(
+                            item.part_number ||
+                            (isOmtecht && (item.ref_gdb || item.ref_oem)) ||
+                            (!isOmtecht && item.description)
+                        );
 
                         return (
-                            <div
-                                key={item.image}
+                            <button
+                                type="button"
+                                key={item.id ?? `${item.brand}-${item.part_number || item.product}-${index}`}
                                 onClick={() => setPreviewProduct(item)}
-                                className="group relative flex flex-col bg-[#0e1118] rounded-2xl border border-white/10 overflow-hidden hover:border-white/30 hover:shadow-2xl hover:shadow-black/80 transition-all duration-300 cursor-pointer transform hover:-translate-y-1.5"
+                                aria-label={`Voir le produit ${item.product}`}
+                                className="group relative flex w-full flex-col overflow-hidden rounded-xl border border-white/10 bg-[#0e1118] text-left transition-colors hover:border-white/25 focus:outline-none focus:ring-2 focus:ring-alsa-blue"
                             >
                                 {/* Top Accent Bar */}
                                 <div
@@ -462,83 +486,83 @@ export default function ProductsSection({ dbProducts = [] }) {
                                 {/* Brand Identity Bar */}
                                 <div className="px-4 py-2.5 bg-[#121622] border-b border-white/5 flex items-center justify-between gap-2">
                                     <span className="text-xs font-black italic tracking-wider text-white uppercase truncate">
-                                        {currentBrand.name}
+                                        {brandName}
                                     </span>
-                                    {isRep ? (
-                                        <span className="flex-shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-alsa-red/15 text-alsa-red border border-alsa-red/30">
-                                            <span className="w-1.5 h-1.5 rounded-full bg-alsa-red" />
-                                            Représentant ALSA AUTO
-                                        </span>
-                                    ) : (
-                                        <span className="flex-shrink-0 text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
-                                            {currentBrand.mainDomain}
+                                    {displayCat && (
+                                        <span className="flex-shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-gray-300">
+                                            {displayCat}
                                         </span>
                                     )}
                                 </div>
 
                                 {/* Product Image Surface */}
-                                <div className="relative aspect-[4/3] bg-gradient-to-b from-white to-slate-50 p-6 flex items-center justify-center overflow-hidden border-b border-black/5">
-                                    {/* Number Badge */}
-                                    <span className="absolute top-3 left-3 text-[10px] font-mono font-bold tracking-widest text-slate-500 bg-white/95 px-2 py-0.5 rounded shadow-sm border border-slate-200/60 z-10">
-                                        #{String(index + 1).padStart(2, '0')}
-                                    </span>
-
-                                    {/* Category Chip */}
-                                    <span className="absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider text-slate-700 bg-white/95 px-2.5 py-0.5 rounded-full shadow-sm border border-slate-200/60 z-10">
-                                        {displayCat}
-                                    </span>
-
-                                    {/* Product Image */}
-                                    <img
+                                <div className="relative aspect-[4/3] bg-gradient-to-b from-white to-slate-50 p-5 flex items-center justify-center overflow-hidden border-b border-black/5">
+                                    <ProductImage
                                         src={item.image}
-                                        alt={`${currentBrand.name} - ${item.product}`}
-                                        className="w-full h-full object-contain transition-transform duration-500 ease-out group-hover:scale-108"
-                                        loading="lazy"
+                                        alt={`${brandName} - ${item.product}`}
+                                        className="w-full h-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                                     />
-
-                                    {/* Hover overlay */}
-                                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/[0.02] transition-colors pointer-events-none" />
-
-                                    {/* Click to inspect prompt */}
-                                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
-                                        <span className="px-3 py-1.5 rounded-lg bg-black/80 text-white text-[11px] font-bold uppercase tracking-widest backdrop-blur-sm shadow-xl transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                                            Agrandir l'image
-                                        </span>
-                                    </div>
                                 </div>
 
-                                {/* Card Body */}
-                                <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between bg-gradient-to-b from-[#0e1118] to-[#090b10]">
-                                    <div>
-                                        {/* Product Title */}
-                                        <h4 className="text-base sm:text-lg font-bold text-white group-hover:text-gray-100 leading-snug tracking-tight transition-colors">
-                                            {item.product}
-                                        </h4>
+                                <div className="flex flex-1 flex-col p-4 sm:p-5">
+                                    <h4 className="text-sm sm:text-base font-bold leading-snug tracking-tight text-white line-clamp-3">
+                                        {item.product}
+                                    </h4>
 
-                                        {/* Category */}
-                                        <p className="text-xs text-gray-400 mt-1 font-medium">
-                                            {displayCat} • SARL ALSA AUTO
-                                        </p>
-                                    </div>
-
-                                    {/* Card Footer */}
-                                    <div className="mt-4 pt-3 border-t border-white/5 flex items-center justify-between text-xs text-gray-400">
-                                        <span className="text-[11px] font-medium text-gray-400">
-                                            Pièce de rechange
-                                        </span>
-
-                                        <div className="flex items-center gap-1 text-[11px] font-bold text-gray-300 group-hover:text-white transition-colors">
-                                            <span>Détails</span>
-                                            <svg className="w-3 h-3 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M9 5l7 7-7 7" />
-                                            </svg>
+                                    {hasReferenceDetails && (
+                                        <div className="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-xs text-gray-300">
+                                            {item.part_number && (
+                                                <p><span className="font-bold text-gray-500">{isOmtecht ? 'REF-IKAM' : 'Référence'} :</span> {item.part_number}</p>
+                                            )}
+                                            {isOmtecht && item.ref_gdb && (
+                                                <p><span className="font-bold text-gray-500">REF GDB :</span> {item.ref_gdb}</p>
+                                            )}
+                                            {isOmtecht && item.ref_oem && (
+                                                <p><span className="font-bold text-gray-500">REF OEM :</span> {item.ref_oem}</p>
+                                            )}
+                                            {!isOmtecht && item.description && (
+                                                <p className="line-clamp-2 text-gray-400">{item.description}</p>
+                                            )}
                                         </div>
-                                    </div>
+                                    )}
+
+                                    <span className="mt-auto flex items-center justify-between border-t border-white/5 pt-3 text-[11px] font-bold uppercase tracking-wider text-gray-400 group-hover:text-white">
+                                        Voir les détails <span aria-hidden="true">→</span>
+                                    </span>
                                 </div>
-                            </div>
+                            </button>
                         );
                     })}
                 </div>
+
+                {displayedProducts.length === 0 && (
+                    <div className="rounded-2xl border border-white/10 bg-[#0e1118] px-6 py-14 text-center">
+                        <p className="text-lg font-bold text-white">Aucun produit ne correspond à votre recherche.</p>
+                        <p className="mt-2 text-sm text-gray-400">Essayez une autre désignation, référence ou catégorie.</p>
+                    </div>
+                )}
+
+                {totalPages > 1 && (
+                    <nav className="mt-8 flex items-center justify-center gap-3" aria-label="Pagination du catalogue">
+                        <button
+                            type="button"
+                            disabled={currentPage === 1}
+                            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                            className="rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Précédent
+                        </button>
+                        <span className="text-xs text-gray-400">Page {currentPage} sur {totalPages}</span>
+                        <button
+                            type="button"
+                            disabled={currentPage === totalPages}
+                            onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                            className="rounded-lg border border-white/10 px-4 py-2 text-sm font-semibold text-white hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            Suivant
+                        </button>
+                    </nav>
+                )}
 
                 {/* ======================================================
                  * INQUIRY FOOTER
@@ -577,7 +601,10 @@ export default function ProductsSection({ dbProducts = [] }) {
                     onClick={() => setPreviewProduct(null)}
                 >
                     <div
-                        className="relative max-w-2xl w-full bg-[#0e1118] border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-hidden"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label={`Détails du produit ${previewProduct.product}`}
+                        className="relative max-h-[90vh] max-w-2xl w-full bg-[#0e1118] border border-white/15 rounded-2xl sm:rounded-3xl shadow-2xl overflow-y-auto"
                         onClick={(e) => e.stopPropagation()}
                     >
                         {/* Close button */}
@@ -591,12 +618,11 @@ export default function ProductsSection({ dbProducts = [] }) {
                             </svg>
                         </button>
 
-                        {/* Light presentation surface */}
                         <div className="relative aspect-[16/10] bg-gradient-to-b from-white to-slate-100 p-8 sm:p-12 flex items-center justify-center border-b border-white/10">
-                            <img
+                            <ProductImage
                                 src={previewProduct.image}
                                 alt={previewProduct.product}
-                                className="max-w-full max-h-full object-contain filter drop-shadow-xl"
+                                className="max-w-full max-h-full object-contain drop-shadow-xl"
                             />
                         </div>
 
@@ -605,7 +631,7 @@ export default function ProductsSection({ dbProducts = [] }) {
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div className="flex items-center gap-2">
                                     <span className="text-xs font-black uppercase tracking-widest text-alsa-red">
-                                        {BRANDS_CONFIG[previewProduct.brand]?.name || previewProduct.brand}
+                                        {BRANDS_CONFIG[previewProduct.brand]?.name || previewProduct.original_brand || previewProduct.brand}
                                     </span>
                                     {BRANDS_CONFIG[previewProduct.brand]?.isRepresentative && (
                                         <span className="px-2 py-0.5 rounded bg-alsa-red/15 text-alsa-red border border-alsa-red/30 text-[9px] font-black uppercase tracking-wider">
@@ -613,18 +639,47 @@ export default function ProductsSection({ dbProducts = [] }) {
                                         </span>
                                     )}
                                 </div>
-                                <span className="text-xs font-mono text-gray-400">
-                                    {CATEGORY_NAMES[previewProduct.category] || previewProduct.category}
-                                </span>
+                                {previewProduct.category && (
+                                    <span className="text-xs font-mono text-gray-400">
+                                        {CATEGORY_NAMES[previewProduct.category] || previewProduct.category}
+                                    </span>
+                                )}
                             </div>
 
                             <h3 className="text-2xl font-black italic uppercase text-white tracking-tight">
                                 {previewProduct.product}
                             </h3>
 
-                            <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
-                                Pièce de rechange disponible auprès de SARL ALSA AUTO.
-                            </p>
+                            {previewProduct.description && (
+                                <p className="text-xs sm:text-sm text-gray-300 leading-relaxed">
+                                    {previewProduct.description}
+                                </p>
+                            )}
+
+                            {(previewProduct.part_number || (previewProduct.brand === 'omtecht' && (previewProduct.ref_gdb || previewProduct.ref_oem))) && (
+                                <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                                    {previewProduct.part_number && (
+                                        <div>
+                                            <dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                                                {previewProduct.brand === 'omtecht' ? 'REF-IKAM' : 'Référence'}
+                                            </dt>
+                                            <dd className="mt-1 break-words text-sm font-semibold text-white">{previewProduct.part_number}</dd>
+                                        </div>
+                                    )}
+                                    {previewProduct.brand === 'omtecht' && previewProduct.ref_gdb && (
+                                        <div>
+                                            <dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">REF GDB</dt>
+                                            <dd className="mt-1 break-words text-sm font-semibold text-white">{previewProduct.ref_gdb}</dd>
+                                        </div>
+                                    )}
+                                    {previewProduct.brand === 'omtecht' && previewProduct.ref_oem && (
+                                        <div>
+                                            <dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">REF OEM</dt>
+                                            <dd className="mt-1 break-words text-sm font-semibold text-white">{previewProduct.ref_oem}</dd>
+                                        </div>
+                                    )}
+                                </dl>
+                            )}
 
                             <div className="pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
                                 <div className="text-xs text-gray-400">

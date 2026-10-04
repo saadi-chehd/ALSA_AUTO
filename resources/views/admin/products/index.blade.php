@@ -82,6 +82,9 @@
                                     <div class="min-w-0">
                                         <p class="font-medium text-white truncate max-w-[200px] sm:max-w-none">{{ $product->name }}</p>
                                         <p class="text-xs text-gray-500 truncate">{{ $product->part_number ?? '—' }}</p>
+                                        @if($product->ref_gdb || $product->ref_oem)
+                                            <p class="text-[11px] text-gray-500 truncate">GDB: {{ $product->ref_gdb ?? '—' }} · OEM: {{ $product->ref_oem ?? '—' }}</p>
+                                        @endif
                                     </div>
                                 </div>
                             </td>

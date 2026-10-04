@@ -1,7 +1,9 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\ProfileController;
 use App\Models\Product;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
@@ -28,6 +30,8 @@ Route::get('/', function () {
                 'image' => $product->image_url,
                 'description' => $product->description,
                 'part_number' => $product->part_number,
+                'ref_gdb' => $product->ref_gdb,
+                'ref_oem' => $product->ref_oem,
             ];
         });
 
@@ -61,13 +65,13 @@ Route::prefix('admin')
     ->middleware(['auth', 'admin'])
     ->group(function () {
         // Dashboard
-        Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 
         // Products
-        Route::resource('products', \App\Http\Controllers\Admin\ProductController::class);
+        Route::resource('products', ProductController::class);
 
         // Categories
-        Route::resource('categories', \App\Http\Controllers\Admin\CategoryController::class);
+        Route::resource('categories', CategoryController::class);
     });
 
 require __DIR__.'/auth.php';

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateProductRequest extends FormRequest
@@ -17,20 +18,21 @@ class UpdateProductRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'name'        => ['required', 'string', 'max:255'],
-            'brand'       => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
+            'brand' => ['required', 'string', 'max:255'],
             'part_number' => ['nullable', 'string', 'max:100'],
-            'category_id' => ['nullable', 'integer', 'exists:categories,id'],
-            'category'    => ['nullable', 'string', 'max:255'],
+            'ref_gdb' => ['nullable', 'string', 'max:100'],
+            'ref_oem' => ['nullable', 'string', 'max:100'],
+            'category_id' => ['required', 'integer', 'exists:categories,id'],
             'description' => ['nullable', 'string', 'max:5000'],
-            'is_active'   => ['boolean'],
+            'is_active' => ['boolean'],
             // Image is optional on update — only validated if provided
-            'image'       => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
+            'image' => ['nullable', 'image', 'mimes:jpeg,jpg,png,webp', 'max:5120'],
         ];
     }
 
@@ -42,14 +44,14 @@ class UpdateProductRequest extends FormRequest
     public function attributes(): array
     {
         return [
-            'name'        => 'nom du produit',
-            'brand'       => 'marque',
+            'name' => 'nom du produit',
+            'brand' => 'marque',
             'part_number' => 'référence',
             'category_id' => 'catégorie',
-            'category'    => 'domaine textuel',
+            'category' => 'domaine textuel',
             'description' => 'description',
-            'is_active'   => 'statut',
-            'image'       => 'image',
+            'is_active' => 'statut',
+            'image' => 'image',
         ];
     }
 
