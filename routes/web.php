@@ -3,45 +3,15 @@
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProductController;
+use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\ProfileController;
-use App\Models\Product;
-use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
-Route::get('/', function () {
-    $dbProducts = Product::where('is_active', true)
-        ->with('categoryRelation')
-        ->latest()
-        ->get()
-        ->map(function ($product) {
-            $category = $product->category;
-
-            if (empty($category) && $product->categoryRelation) {
-                $category = $product->categoryRelation->slug
-                    ?? $product->categoryRelation->name;
-            }
-
-            return [
-                'id' => $product->id,
-                'product' => $product->name,
-                'brand' => $product->brand,
-                'category' => $category ?? '',
-                'image' => $product->image_url,
-                'description' => $product->description,
-                'part_number' => $product->part_number,
-                'ref_gdb' => $product->ref_gdb,
-                'ref_oem' => $product->ref_oem,
-            ];
-        });
-
-    return Inertia::render('Welcome', [
-        'canLogin' => Route::has('login'),
-        'laravelVersion' => Application::VERSION,
-        'phpVersion' => PHP_VERSION,
-        'dbProducts' => $dbProducts,
-    ]);
-});
+Route::get('/', [CatalogueController::class, 'home'])->name('home');
+Route::get('/catalogue/produit/{slug}', [CatalogueController::class, 'show'])
+    ->name('catalogue.products.show');
+Route::get('/catalogue/{brand?}', [CatalogueController::class, 'index'])
+    ->name('catalogue.index');
 
 Route::get('/dashboard', function () {
     if (auth()->user()->is_admin) {

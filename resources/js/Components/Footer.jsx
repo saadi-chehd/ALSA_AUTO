@@ -45,7 +45,7 @@ export default function Footer() {
                         <ul className="space-y-3 text-sm">
                             <li>
                                 <a
-                                    href="#hero"
+                                    href="/#hero"
                                     className="transition-colors hover:text-white"
                                 >
                                     Accueil
@@ -54,7 +54,7 @@ export default function Footer() {
 
                             <li>
                                 <a
-                                    href="#activite"
+                                    href="/#about"
                                     className="transition-colors hover:text-white"
                                 >
                                     À propos
@@ -63,7 +63,7 @@ export default function Footer() {
 
                             <li>
                                 <a
-                                    href="#produits"
+                                    href="/catalogue"
                                     className="transition-colors hover:text-white"
                                 >
                                     Nos produits

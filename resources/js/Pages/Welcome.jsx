@@ -9,7 +9,7 @@ import ProductsSection from '@/Components/ProductsSection';
 
 gsap.registerPlugin(ScrollTrigger);
 
-export default function Welcome({ dbProducts }) {
+export default function Welcome({ brands, brandCounts, totalProductCount }) {
     const heroPinRef = useRef(null);
     const wheelContainerRef = useRef(null);
     const leftContentRef = useRef(null);
@@ -556,7 +556,7 @@ export default function Welcome({ dbProducts }) {
                             {/* Call to Action Button */}
                             <div ref={ctaRef} className="pt-2">
                                 <a
-                                    href="#products"
+                                    href="/catalogue"
                                     className="inline-flex items-center gap-3 px-6 py-3.5 bg-alsa-red hover:bg-red-800 text-white rounded-lg font-bold text-xs uppercase tracking-widest shadow-xl shadow-alsa-red/30 hover:shadow-alsa-red/50 hover:gap-4 transition-all duration-300"
                                 >
                                     <span>DÉCOUVRIR NOS PRODUITS</span>
@@ -674,7 +674,11 @@ export default function Welcome({ dbProducts }) {
             {/* ==========================================================
              * SECTION: NOS PRODUITS (BRAND-FOCUSED SPARE PARTS CATALOGUE)
              * ========================================================== */}
-            <ProductsSection dbProducts={dbProducts} />
+            <ProductsSection
+                brands={brands}
+                brandCounts={brandCounts}
+                totalProductCount={totalProductCount}
+            />
 
             {/* ==========================================================
              * SECTION: NOS ENGAGEMENTS
