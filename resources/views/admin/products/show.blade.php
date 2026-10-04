@@ -30,7 +30,7 @@
 
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
                     <div>
-                        <dt class="text-xs uppercase tracking-wide text-gray-500">{{ $isOmtecht ? 'REF-IKAM' : 'Référence' }}</dt>
+                        <dt class="text-xs uppercase tracking-wide text-gray-500">{{ $isOmtecht ? 'REF-OMTECHT' : 'Référence' }}</dt>
                         <dd class="text-sm text-gray-200 mt-1">{{ $product->part_number ?: '—' }}</dd>
                     </div>
                     @if($isOmtecht)

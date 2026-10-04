@@ -38,7 +38,7 @@ export default function CatalogueProduct({ product }) {
 
                             {(product.part_number || (isOmtecht && (product.ref_gdb || product.ref_oem))) && (
                                 <dl className="mt-8 grid grid-cols-1 gap-3 border-y border-white/10 py-6 sm:grid-cols-2">
-                                    {product.part_number && <div><dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{isOmtecht ? 'REF-IKAM' : 'Référence'}</dt><dd className="mt-1 break-words text-sm font-semibold text-white">{product.part_number}</dd></div>}
+                                    {product.part_number && <div><dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">{isOmtecht ? 'REF-OMTECHT' : 'Référence'}</dt><dd className="mt-1 break-words text-sm font-semibold text-white">{product.part_number}</dd></div>}
                                     {isOmtecht && product.ref_gdb && <div><dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">REF GDB</dt><dd className="mt-1 break-words text-sm font-semibold text-white">{product.ref_gdb}</dd></div>}
                                     {isOmtecht && product.ref_oem && <div><dt className="text-[10px] font-bold uppercase tracking-wider text-gray-500">REF OEM</dt><dd className="mt-1 break-words text-sm font-semibold text-white">{product.ref_oem}</dd></div>}
                                 </dl>

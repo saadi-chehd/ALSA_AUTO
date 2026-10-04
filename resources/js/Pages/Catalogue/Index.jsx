@@ -25,7 +25,7 @@ function ProductCard({ product }) {
                 {!isOmtecht && product.description && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-gray-400">{product.description}</p>}
                 {(product.part_number || (isOmtecht && (product.ref_gdb || product.ref_oem))) && (
                     <dl className="mt-3 space-y-1.5 border-t border-white/10 pt-3 text-xs text-gray-300">
-                        {product.part_number && <div className="flex gap-1"><dt className="shrink-0 font-bold text-gray-500">{isOmtecht ? 'REF-IKAM' : 'Référence'} :</dt><dd className="break-all">{product.part_number}</dd></div>}
+                        {product.part_number && <div className="flex gap-1"><dt className="shrink-0 font-bold text-gray-500">{isOmtecht ? 'REF-OMTECHT' : 'Référence'} :</dt><dd className="break-all">{product.part_number}</dd></div>}
                         {isOmtecht && product.ref_gdb && <div className="flex gap-1"><dt className="shrink-0 font-bold text-gray-500">REF GDB :</dt><dd className="break-all">{product.ref_gdb}</dd></div>}
                         {isOmtecht && product.ref_oem && <div className="flex gap-1"><dt className="shrink-0 font-bold text-gray-500">REF OEM :</dt><dd className="break-all">{product.ref_oem}</dd></div>}
                     </dl>

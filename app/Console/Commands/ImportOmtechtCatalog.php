@@ -285,7 +285,7 @@ class ImportOmtechtCatalog extends Command
         }
         if ($report['images_that_would_be_restored'] !== []) {
             $this->table(
-                ['Sheet', 'Excel row', 'REF-IKAM', 'SCHEMA image', 'Existing image path'],
+                ['Sheet', 'Excel row', 'REF-OMTECHT', 'SCHEMA image', 'Existing image path'],
                 array_map(fn (array $row): array => [
                     $row['worksheet'], $row['excel_row'], $row['ref_ikam'], $row['schema_image_id'], $row['image_storage_path'],
                 ], $report['images_that_would_be_restored'])
@@ -387,7 +387,7 @@ class ImportOmtechtCatalog extends Command
             $image = $imageByRow[$identity] ?? null;
             $rowErrors = [];
             if (trim($sourceRow['part_number']) === '' || trim($sourceRow['name']) === '') {
-                $rowErrors[] = 'Required REF-IKAM or Désignation is blank.';
+                $rowErrors[] = 'Required REF-OMTECHT or Désignation is blank.';
             }
             if (! $image) {
                 $missing['image']++;
@@ -521,7 +521,7 @@ class ImportOmtechtCatalog extends Command
         $this->line("Worksheets: {$report['worksheet_count']} ({$report['total_rows']} product rows)");
         $this->line("Products that would be created: {$report['rows_that_would_be_created']}");
         $this->line("Already imported by source-row key: {$report['rows_already_imported']}");
-        $this->line('Duplicate REF-IKAM values: '.count($report['duplicate_ref_ikam_rows']));
+        $this->line('Duplicate REF-OMTECHT values: '.count($report['duplicate_ref_ikam_rows']));
         $this->line("Embedded images extracted in memory: {$report['images_extracted_in_memory']}");
         $this->line("Images mapped to products: {$report['images_mapped_to_products']}");
         $this->line("Rows missing SCHEMA image: {$report['product_rows_missing_image']}");
@@ -544,7 +544,7 @@ class ImportOmtechtCatalog extends Command
 
         if (! $this->option('execute') && $report['products_that_would_be_created'] !== []) {
             $this->table(
-                ['Sheet', 'Excel row', 'N°', 'REF-IKAM', 'SCHEMA image', 'REF GDB', 'REF OEM'],
+                ['Sheet', 'Excel row', 'N°', 'REF-OMTECHT', 'SCHEMA image', 'REF GDB', 'REF OEM'],
                 array_map(fn (array $row): array => [
                     $row['worksheet'],
                     $row['excel_row'],

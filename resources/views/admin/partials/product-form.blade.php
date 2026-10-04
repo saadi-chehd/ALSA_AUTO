@@ -107,7 +107,7 @@
         const updateBrandFields = () => {
             const isOmtecht = brand.value.toLowerCase() === 'omtecht';
             nameLabel.textContent = isOmtecht ? 'Désignation' : 'Nom du produit';
-            referenceLabel.textContent = isOmtecht ? 'REF-IKAM / Référence produit' : 'Référence / Part Number';
+            referenceLabel.textContent = isOmtecht ? 'REF-OMTECHT / Référence produit' : 'Référence / Part Number';
             imageLabel.textContent = isOmtecht ? 'SCHEMA / image produit' : 'Image du produit';
             omtechtFields.forEach((field) => { field.hidden = !isOmtecht; });
             omtechtInputs.forEach((input) => { input.disabled = !isOmtecht; });
