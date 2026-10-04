@@ -22,9 +22,9 @@ export default function CatalogueProduct({ product }) {
                     </nav>
 
                     <div className="grid overflow-hidden rounded-2xl border border-white/10 bg-[#10131a] lg:grid-cols-2">
-                        <div className="flex aspect-square items-center justify-center border-b border-white/10 bg-gradient-to-b from-white to-slate-100 p-8 lg:aspect-auto lg:min-h-[540px] lg:border-b-0 lg:border-r">
+                        <div className="flex aspect-square items-center justify-center border-b border-white/10 bg-[radial-gradient(ellipse_24%_9%_at_50%_58%,rgba(38,50,64,0.11)_0%,rgba(38,50,64,0.04)_45%,transparent_78%),radial-gradient(ellipse_at_center,#ffffff_0%,#f5f7f9_50%,#e9eef2_100%)] p-8 lg:aspect-auto lg:min-h-[540px] lg:border-b-0 lg:border-r">
                             {product.image
-                                ? <img src={product.image} alt={`${product.brandName} — ${product.name}`} className="max-h-full max-w-full object-contain" />
+                                ? <img src={product.image} alt={`${product.brandName} — ${product.name}`} className="h-[42%] w-[42%] object-contain" />
                                 : <span className="text-center text-sm font-semibold uppercase tracking-wider text-slate-500">Image non disponible</span>}
                         </div>
 
