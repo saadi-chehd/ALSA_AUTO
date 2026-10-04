@@ -17,6 +17,7 @@ class ImportOmtechtCatalog extends Command
     protected $signature = 'app:import-omtecht-catalog
         {workbook : Path to the OMTECHT .xlsx workbook}
         {--execute : Persist new products and public-disk images; without this option the command only preflights}
+        {--restore-images : Preview missing images for existing OMTECHT source rows; combine with --execute to restore files only}
         {--report= : Optional path for a JSON preflight/import report}';
 
     protected $description = 'Preflight or import the OMTECHT Excel catalogue into the existing products table';
@@ -30,6 +31,10 @@ class ImportOmtechtCatalog extends Command
 
     public function handle(): int
     {
+        if ($this->option('restore-images')) {
+            return $this->handleImageRestore((string) $this->argument('workbook'));
+        }
+
         try {
             $report = $this->buildPreflight((string) $this->argument('workbook'));
         } catch (Throwable $exception) {
@@ -77,6 +82,235 @@ class ImportOmtechtCatalog extends Command
         $this->info("Import complete. Created {$result['created']} products; skipped {$result['skipped']} existing source rows.");
 
         return self::SUCCESS;
+    }
+
+    private function handleImageRestore(string $workbookPath): int
+    {
+        try {
+            $report = $this->buildImageRestorePreflight($workbookPath);
+        } catch (Throwable $exception) {
+            $this->error($exception->getMessage());
+
+            return self::FAILURE;
+        }
+
+        $this->displayImageRestoreReport($report);
+        if (! $this->writeReport($report)) {
+            return self::FAILURE;
+        }
+        if ($report['errors'] !== []) {
+            $this->error('Image restoration preflight found blocking errors. No images were written.');
+
+            return self::FAILURE;
+        }
+        if (! $this->option('execute')) {
+            $this->info('Dry run only. No product records or images were changed.');
+
+            return self::SUCCESS;
+        }
+
+        try {
+            $writeResult = $this->importer->restoreImages($workbookPath, $report['images_that_would_be_restored']);
+        } catch (Throwable $exception) {
+            $this->error('Image restoration stopped: '.$exception->getMessage());
+
+            return self::FAILURE;
+        }
+
+        $result = [
+            'restored' => $writeResult['restored'],
+            'skipped' => $writeResult['skipped'] + array_sum($report['skipped_counts']),
+            'missing' => $writeResult['missing'] + array_sum($report['missing_counts']),
+        ];
+        $report['restoration_result'] = $result;
+        if (! $this->writeReport($report)) {
+            return self::FAILURE;
+        }
+        $this->info("Image restoration complete. Restored {$result['restored']}; skipped {$result['skipped']}; missing {$result['missing']}.");
+
+        return self::SUCCESS;
+    }
+
+    /** @return array<string, mixed> */
+    private function buildImageRestorePreflight(string $workbookPath): array
+    {
+        if (! Schema::hasColumns('products', ['slug', 'brand', 'image'])) {
+            throw new RuntimeException('The existing products table is missing slug, brand, or image. No schema changes were made.');
+        }
+
+        $parsed = $this->reader->read($workbookPath);
+        $errors = $parsed['errors'];
+        $expectedWorksheets = ['Table 1', 'Table 2', 'Table 3', 'Table 4', 'Table 5'];
+        if ($parsed['worksheets'] !== $expectedWorksheets) {
+            $errors[] = 'Expected worksheets Table 1 through Table 5 in order; found '.implode(', ', $parsed['worksheets']).'.';
+        }
+
+        $imagesByRow = [];
+        $mappedImages = 0;
+        $decorationCount = 0;
+        $flaggedImages = [];
+        foreach ($parsed['images'] as $image) {
+            if ($image['is_decoration']) {
+                $decorationCount++;
+
+                continue;
+            }
+            if (! is_int($image['excel_row'])) {
+                $errors[] = "Embedded image {$image['id']} on {$image['sheet']} could not be mapped to a product row.";
+
+                continue;
+            }
+
+            $rowKey = $this->rowIdentity($image['sheet'], $image['excel_row']);
+            if (isset($imagesByRow[$rowKey])) {
+                $errors[] = "Multiple embedded images map to {$image['sheet']} Excel row {$image['excel_row']}.";
+
+                continue;
+            }
+            $imagesByRow[$rowKey] = $image;
+            $mappedImages++;
+            if ($image['flagged_mapping']) {
+                $flaggedImages[] = [
+                    'worksheet' => $image['sheet'],
+                    'excel_row' => $image['excel_row'],
+                    'image_id' => $image['id'],
+                    'mapping_note' => $image['mapping_note'],
+                ];
+            }
+        }
+
+        $sourceSlugs = array_column($parsed['rows'], 'slug');
+        $productGroups = $sourceSlugs === []
+            ? collect()
+            : Product::query()->whereIn('slug', $sourceSlugs)->get()->groupBy('slug');
+        $rows = [];
+        $rowsToRestore = [];
+        $skipped = ['already_present' => 0, 'product_missing' => 0];
+        $missing = ['source_image' => 0, 'product_image_path' => 0];
+        $disk = Storage::disk('public');
+
+        foreach ($parsed['rows'] as $sourceRow) {
+            $identity = $this->rowIdentity($sourceRow['sheet'], $sourceRow['excel_row']);
+            $image = $imagesByRow[$identity] ?? null;
+            $products = $productGroups->get($sourceRow['slug'], collect());
+            $product = $products->first();
+            $rowErrors = [];
+            $status = 'product_missing';
+            $imagePath = $product?->image;
+
+            if ($products->count() > 1) {
+                $rowErrors[] = 'More than one product record uses this source-row key.';
+                $status = 'error';
+            } elseif ($product && strtolower(trim((string) $product->brand)) !== 'omtecht') {
+                $rowErrors[] = "Stable source key is used by a non-OMTECHT product (ID {$product->id}).";
+                $status = 'error';
+            } elseif (! $product) {
+                $skipped['product_missing']++;
+            } elseif (! $image) {
+                $missing['source_image']++;
+                $status = 'missing_source_image';
+            } elseif (! is_string($imagePath) || trim($imagePath) === '') {
+                $missing['product_image_path']++;
+                $status = 'missing_product_image_path';
+            } elseif (! str_starts_with($imagePath, 'products/omtecht/') || str_contains($imagePath, '\\') || in_array('..', explode('/', $imagePath), true)) {
+                $rowErrors[] = "Existing image path is outside the OMTECHT public storage directory: {$imagePath}";
+                $status = 'error';
+            } elseif ($disk->exists($imagePath)) {
+                $skipped['already_present']++;
+                $status = 'already_present';
+            } else {
+                $status = 'would_restore';
+            }
+
+            $reportRow = [
+                'worksheet' => $sourceRow['sheet'],
+                'excel_row' => $sourceRow['excel_row'],
+                'catalogue_number' => $sourceRow['catalogue_number'],
+                'source_row_key' => $sourceRow['slug'],
+                'ref_ikam' => $sourceRow['part_number'],
+                'schema_image_id' => $image['id'] ?? null,
+                'image_sha256' => $image['sha256'] ?? null,
+                'image_storage_path' => $imagePath,
+                'status' => $status,
+                'errors' => $rowErrors,
+            ];
+            $rows[] = $reportRow;
+            if ($status === 'would_restore') {
+                $rowsToRestore[] = $reportRow;
+            }
+            foreach ($rowErrors as $rowError) {
+                $errors[] = "{$sourceRow['sheet']} Excel row {$sourceRow['excel_row']} ({$sourceRow['part_number']}): {$rowError}";
+            }
+        }
+
+        return [
+            'mode' => 'restore_missing_images',
+            'source_file' => basename($workbookPath),
+            'source_path' => $workbookPath,
+            'worksheet_count' => count($parsed['worksheets']),
+            'total_source_rows' => count($parsed['rows']),
+            'product_rows_with_exact_source_key' => count($parsed['rows']) - $skipped['product_missing'],
+            'images_extracted_in_memory' => count($parsed['images']),
+            'images_mapped_to_source_rows' => $mappedImages,
+            'decorative_images_ignored' => $decorationCount,
+            'images_that_would_be_restored' => $rowsToRestore,
+            'would_restore_count' => count($rowsToRestore),
+            'skipped_counts' => $skipped,
+            'missing_counts' => $missing,
+            'flagged_image_mappings' => $flaggedImages,
+            'rows' => $rows,
+            'errors' => array_values(array_unique($errors)),
+        ];
+    }
+
+    /** @param array<string, mixed> $report */
+    private function displayImageRestoreReport(array $report): void
+    {
+        $this->newLine();
+        $this->info('OMTECHT missing-image restoration preflight');
+        $this->line("Source rows: {$report['total_source_rows']}");
+        $this->line("Images mapped to source rows: {$report['images_mapped_to_source_rows']}");
+        $this->line("Images that would be restored: {$report['would_restore_count']}");
+        $this->line('Skipped because the product is absent: '.$report['skipped_counts']['product_missing']);
+        $this->line('Skipped because the image already exists: '.$report['skipped_counts']['already_present']);
+        $this->line('Missing source images: '.$report['missing_counts']['source_image']);
+        $this->line('Missing product image paths: '.$report['missing_counts']['product_image_path']);
+        $this->line('Blocking errors: '.count($report['errors']));
+
+        foreach ($report['flagged_image_mappings'] as $mapping) {
+            $this->warn("Approved flagged mapping {$mapping['worksheet']} row {$mapping['excel_row']}: {$mapping['image_id']} — {$mapping['mapping_note']}");
+        }
+        foreach ($report['errors'] as $error) {
+            $this->error($error);
+        }
+        if ($report['images_that_would_be_restored'] !== []) {
+            $this->table(
+                ['Sheet', 'Excel row', 'REF-IKAM', 'SCHEMA image', 'Existing image path'],
+                array_map(fn (array $row): array => [
+                    $row['worksheet'], $row['excel_row'], $row['ref_ikam'], $row['schema_image_id'], $row['image_storage_path'],
+                ], $report['images_that_would_be_restored'])
+            );
+        }
+    }
+
+    /** @param array<string, mixed> $report */
+    private function writeReport(array $report): bool
+    {
+        $reportPath = $this->option('report');
+        if (! is_string($reportPath) || $reportPath === '') {
+            return true;
+        }
+        if (! is_dir(dirname($reportPath)) || file_put_contents(
+            $reportPath,
+            json_encode($report, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
+        ) === false) {
+            $this->error("Could not write report to {$reportPath}.");
+
+            return false;
+        }
+        $this->line("Report written to {$reportPath}");
+
+        return true;
     }
 
     /** @return array<string, mixed> */

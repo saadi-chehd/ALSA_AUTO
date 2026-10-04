@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class Product extends Model
@@ -66,7 +67,7 @@ class Product extends Model
             return asset($this->image);
         }
 
-        return asset('storage/'.$this->image);
+        return Storage::disk('public')->url($this->image);
     }
 
     // ------------------------------------------------------------------ //
